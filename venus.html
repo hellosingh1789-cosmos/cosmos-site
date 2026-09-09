@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Venus — The Hottest World | Galactic</title>
+<meta name="description" content="An in-depth guide to Venus — Earth's closest planetary neighbor and the hottest planet in the Solar System. Explore its runaway greenhouse effect, crushing 93-atmosphere pressure, sulfuric acid clouds, volcanic surface, backwards rotation, and the missions that have tried to uncover its secrets.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://galactic.website/venus.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Venus — The Hottest World | Galactic">
+<meta property="og:description" content="Discover Venus — Earth's fiery 'sister' planet, where a runaway greenhouse effect creates crushing pressure, scorching heat, and sulfuric acid clouds beneath a backwards-spinning sky.">
+<meta property="og:url" content="https://galactic.website/venus.html">
+<meta property="og:site_name" content="Galactic">
+<meta property="og:image" content="https://galactic.website/venus.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="1280">
+<meta property="og:image:alt" content="Venus — NASA/JPL Magellan radar mosaic of the planet's volcanic surface, normally hidden beneath thick clouds">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Venus — The Hottest World | Galactic">
+<meta name="twitter:description" content="Discover Venus — Earth's fiery 'sister' planet, where a runaway greenhouse effect creates crushing pressure, scorching heat, and sulfuric acid clouds beneath a backwards-spinning sky.">
+<meta name="twitter:image" content="https://galactic.website/venus.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Venus — The Hottest World","description":"An in-depth educational guide to Venus, the second planet from the Sun and the hottest world in the Solar System.","url":"https://galactic.website/venus.html","publisher":{"@type":"Organization","name":"Galactic","url":"https://galactic.website/"}}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{--void:#02030a;--deep:#070b18;--star-white:#e8eaf5;--gold:#f0c040;--plasma:#4fc3f7;--venus:#e0a458;}
+html{scroll-behavior:smooth;}
+body{background:var(--void);color:var(--star-white);font-family:'Space Mono',monospace;overflow-x:hidden;}
+#starfield{position:fixed;inset:0;z-index:0;pointer-events:none;}
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;justify-content:space-between;align-items:center;padding:1.5rem 3rem;background:linear-gradient(to bottom,rgba(2,3,10,0.95),transparent);backdrop-filter:blur(4px);}
+.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:0.3em;color:var(--gold);text-decoration:none;}
+.nav-links{display:flex;align-items:center;gap:1.4rem;}
+.nav-link{font-size:0.62rem;letter-spacing:0.18em;text-transform:uppercase;color:rgba(232,234,245,0.55);text-decoration:none;transition:color 0.3s;}
+.nav-link:hover{color:var(--plasma);}
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;padding:0 3rem;z-index:1;overflow:hidden;}
+.hero-bg{position:absolute;inset:0;z-index:0;background:radial-gradient(ellipse at 65% 50%,rgba(224,164,88,0.07) 0%,transparent 60%),radial-gradient(ellipse at 20% 80%,rgba(79,195,247,0.03) 0%,transparent 50%),var(--void);}
+.hero-fade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to bottom,rgba(2,3,10,0.55) 0%,rgba(2,3,10,0.0) 20%,rgba(2,3,10,0.0) 80%,var(--void) 100%);}
+/* Two-column hero layout */
+.hero-inner{position:relative;z-index:2;width:100%;max-width:1400px;margin:0 auto;display:grid;grid-template-columns:55% 45%;align-items:center;gap:2rem;padding-top:6rem;padding-bottom:6rem;}
+.hero-content{position:relative;z-index:2;}
+.hero-eyebrow{font-size:0.6rem;letter-spacing:0.5em;text-transform:uppercase;color:var(--venus);margin-bottom:1.2rem;display:flex;align-items:center;gap:1rem;}
+.hero-eyebrow::before{content:'';width:40px;height:1px;background:var(--venus);}
+.hero-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(4rem,9vw,9rem);letter-spacing:0.01em;line-height:0.88;animation:fadeUp 0.9s ease forwards;opacity:0;animation-delay:0.2s;}
+.hero-title .accent{color:var(--venus);}
+.hero-sub{font-family:'Crimson Pro',serif;font-size:clamp(0.95rem,1.6vw,1.18rem);font-style:italic;color:rgba(232,234,245,0.7);max-width:480px;margin-top:1.8rem;line-height:1.75;animation:fadeUp 0.9s ease forwards;opacity:0;animation-delay:0.45s;}
+/* Venus planet image — right side */
+.hero-planet{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;}
+.planet-glow{position:absolute;z-index:1;width:min(520px,80%);aspect-ratio:1/1;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(224,164,88,0.16) 0%,rgba(79,195,247,0.05) 45%,transparent 72%);filter:blur(60px);pointer-events:none;animation:fadeUp 1.6s ease forwards;opacity:0;animation-delay:0.3s;}
+.hero-planet img{position:relative;z-index:2;width:min(620px,96%);height:auto;display:block;animation:planetFadeIn 1.4s ease forwards;opacity:0;animation-delay:0.55s;-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 0%,#000 90%,transparent 100%);mask-image:radial-gradient(circle at 50% 50%,#000 0%,#000 90%,transparent 100%);}
+.planet-rim{position:absolute;z-index:3;width:min(620px,96%);aspect-ratio:1/1;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 36% 32%,transparent 48%,rgba(2,3,10,0.5) 88%,rgba(2,3,10,0.78) 100%);mix-blend-mode:multiply;pointer-events:none;}
+@keyframes planetFadeIn{from{opacity:0;transform:translateY(14px) scale(0.97);}to{opacity:1;transform:translateY(0) scale(1);}}
+/* Scroll indicator — bottom left */
+.hero-scroll{position:absolute;bottom:2.5rem;left:3rem;font-size:0.55rem;letter-spacing:0.3em;text-transform:uppercase;color:rgba(232,234,245,0.42);text-decoration:none;display:flex;align-items:center;gap:0.8rem;animation:fadeUp 0.9s ease forwards;opacity:0;animation-delay:0.7s;z-index:3;cursor:pointer;transition:color 0.4s ease;}
+.hero-scroll:hover,.hero-scroll:focus-visible{color:rgba(232,234,245,0.7);}
+.scroll-line{width:48px;height:1px;background:rgba(232,234,245,0.15);position:relative;overflow:hidden;flex-shrink:0;}
+.scroll-line::after{content:'';position:absolute;inset:0;background:var(--venus);animation:scanline 2s ease-in-out infinite;}
+.scroll-arrow{display:inline-block;font-size:1.3rem;line-height:1;margin-left:0.5rem;animation:scrollArrowDrift 2.6s ease-in-out infinite;}
+@keyframes scrollArrowDrift{0%,100%{transform:translateY(0);}50%{transform:translateY(4px);}}
+/* Responsive */
+@media(max-width:900px){
+  .hero-inner{grid-template-columns:1fr;gap:0;padding-top:9rem;padding-bottom:4rem;}
+  .hero-planet{order:-1;margin-bottom:0;}
+  .hero-planet img{width:min(340px,72%);}
+  .planet-rim{width:min(340px,72%);}
+  .planet-glow{width:min(300px,60%);}
+  .hero{padding:0 2rem;}
+  .hero-scroll{left:2rem;bottom:1.8rem;}
+}
+@media(max-width:640px){
+  .hero{padding:0 1.5rem;}
+  .hero-inner{padding-top:8rem;padding-bottom:3rem;}
+  .hero-planet img{width:min(260px,78%);}
+  .planet-rim{width:min(260px,78%);}
+  .planet-glow{width:min(220px,62%);}
+  .hero-scroll{left:1.5rem;}
+}
+.section{position:relative;z-index:1;padding:7rem 3rem;}
+.section-inner{max-width:820px;margin:0 auto;}
+.section-label{font-size:0.58rem;letter-spacing:0.5em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem;display:flex;align-items:center;gap:1rem;}
+.section-label::before{content:'';width:40px;height:1px;background:var(--gold);}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,5vw,4rem);letter-spacing:0.04em;line-height:0.95;margin-bottom:2.5rem;}
+.prose p{font-family:'Crimson Pro',serif;font-size:1.08rem;color:rgba(232,234,245,0.72);line-height:1.85;margin-bottom:1.5rem;}
+.prose p:last-child{margin-bottom:0;}
+.glance-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5px;background:rgba(255,255,255,0.04);margin-bottom:3.5rem;}
+.glance-item{background:var(--deep);padding:1.8rem 1.6rem;display:flex;flex-direction:column;gap:0.5rem;}
+.glance-val{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:0.06em;color:var(--venus);line-height:1;}
+.glance-label{font-size:0.52rem;letter-spacing:0.25em;text-transform:uppercase;color:rgba(232,234,245,0.4);}
+.glance-desc{font-family:'Crimson Pro',serif;font-size:0.88rem;color:rgba(232,234,245,0.5);line-height:1.6;margin-top:0.3rem;}
+.highlight{border-left:3px solid var(--venus);padding:1.4rem 1.8rem;background:rgba(224,164,88,0.04);margin:2rem 0;}
+.highlight p{font-family:'Crimson Pro',serif;font-size:1.05rem;color:rgba(232,234,245,0.78);line-height:1.78;margin:0;}
+.feature-split{display:grid;grid-template-columns:1fr 1fr;gap:3rem;margin-top:2rem;}
+.feature-block h3{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:0.1em;color:var(--plasma);margin-bottom:0.9rem;}
+.feature-block p{font-family:'Crimson Pro',serif;font-size:1rem;color:rgba(232,234,245,0.65);line-height:1.8;}
+.mission-list{display:flex;flex-direction:column;gap:0;margin-top:1rem;}
+.mission-item{display:grid;grid-template-columns:100px 1fr;gap:2rem;padding:2rem 0;border-bottom:1px solid rgba(232,234,245,0.06);}
+.mission-item:last-child{border-bottom:none;}
+.mission-year{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:0.1em;color:var(--gold);padding-top:0.15rem;}
+.mission-name{font-size:0.65rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:var(--star-white);margin-bottom:0.6rem;}
+.mission-desc{font-family:'Crimson Pro',serif;font-size:1rem;color:rgba(232,234,245,0.62);line-height:1.75;}
+.context-strip{background:rgba(7,11,24,0.7);border:1px solid rgba(232,234,245,0.06);border-left:3px solid var(--gold);padding:2rem 2.2rem;margin-top:2rem;}
+.context-strip p{font-family:'Crimson Pro',serif;font-size:1.05rem;color:rgba(232,234,245,0.68);line-height:1.8;margin-bottom:1rem;}
+.context-strip a{color:var(--plasma);text-decoration:none;border-bottom:1px solid rgba(79,195,247,0.35);transition:color 0.3s ease,border-color 0.3s ease;}
+.context-strip a:hover{color:var(--star-white);border-color:var(--star-white);}
+.context-strip p:last-child{margin-bottom:0;}
+/* Orbital diagram — Venus vs Earth orbit comparison */
+.orbit-diagram{--od-size:480px;--od-sun:72px;--od-venus-orbit:302px;--od-earth-orbit:420px;--od-venus-dot:23px;--od-earth-dot:24px;position:relative;width:var(--od-size);height:var(--od-size);margin:3.5rem auto 2.5rem;}
+.orbit-sun{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:var(--od-sun);height:var(--od-sun);border-radius:50%;background:radial-gradient(circle at 38% 32%,#fbe192,var(--gold) 55%,#a9791f 100%);box-shadow:0 0 34px rgba(240,192,64,0.28),0 0 8px rgba(240,192,64,0.4);z-index:2;}
+.orbit-path{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(232,234,245,0.14);z-index:1;}
+.orbit-path-earth{border-color:rgba(79,195,247,0.12);}
+.orbit-path-venus{width:var(--od-venus-orbit);height:var(--od-venus-orbit);}
+.orbit-path-earth{width:var(--od-earth-orbit);height:var(--od-earth-orbit);}
+.orbit-pivot{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;animation:od-spin linear infinite;z-index:3;}
+.orbit-pivot-venus{width:var(--od-venus-orbit);height:var(--od-venus-orbit);animation-duration:10.23s;}
+.orbit-pivot-earth{width:var(--od-earth-orbit);height:var(--od-earth-orbit);animation-duration:16.6s;}
+.orbit-dot{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);border-radius:50%;display:block;}
+.orbit-dot-venus{width:var(--od-venus-dot);height:var(--od-venus-dot);background:radial-gradient(circle at 35% 30%,#ffe3b0,#e0a458 55%,#8a5a1e 100%);box-shadow:inset -1.5px -2px 3px rgba(0,0,0,0.5),0 0 6px rgba(224,164,88,0.25);}
+.orbit-dot-earth{width:var(--od-earth-dot);height:var(--od-earth-dot);background:radial-gradient(circle at 35% 30%,#8fd0ff,#2f7fc0 55%,#123252 100%);box-shadow:inset -2px -3px 4px rgba(0,0,0,0.5),0 0 8px rgba(79,195,247,0.22);}
+@keyframes od-spin{from{transform:translate(-50%,-50%) rotate(0deg);}to{transform:translate(-50%,-50%) rotate(360deg);}}
+.orbit-legend{display:flex;gap:2.4rem;justify-content:center;flex-wrap:wrap;margin:0 auto 3rem;}
+.orbit-legend-item{display:flex;align-items:center;gap:0.65rem;font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(232,234,245,0.5);}
+.legend-dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0;}
+.legend-dot-venus{background:radial-gradient(circle at 35% 30%,#ffe3b0,#e0a458 60%,#8a5a1e 100%);}
+.legend-dot-earth{background:radial-gradient(circle at 35% 30%,#8fd0ff,#2f6fb0 60%,#123252 100%);}
+@media(prefers-reduced-motion:reduce){.orbit-pivot-venus,.orbit-pivot-earth{animation:none;}}
+@media(max-width:900px){.orbit-diagram{--od-size:380px;--od-sun:58px;--od-venus-orbit:238px;--od-earth-orbit:330px;--od-venus-dot:19px;--od-earth-dot:20px;}}
+@media(max-width:640px){.orbit-diagram{--od-size:270px;--od-sun:43px;--od-venus-orbit:171px;--od-earth-orbit:238px;--od-venus-dot:16px;--od-earth-dot:17px;margin:2.5rem auto 2rem;}.orbit-legend{gap:1.6rem;margin-bottom:2.5rem;}}
+.scale-figure{margin:2.8rem 0;}
+.scale-figure img{display:block;width:100%;height:auto;border:1px solid rgba(232,234,245,0.08);}
+.scale-figure figcaption p{font-family:'Crimson Pro',serif;font-style:italic;font-size:0.92rem;color:rgba(232,234,245,0.5);line-height:1.7;margin-top:1rem;margin-bottom:0;}
+.scale-figure figcaption .img-credit{font-family:'Space Mono',monospace;font-style:normal;font-size:0.58rem;letter-spacing:0.18em;text-transform:uppercase;color:rgba(232,234,245,0.32);margin-top:0.6rem;}
+.scale-figure figcaption .img-credit a{color:rgba(232,234,245,0.45);text-decoration:none;border-bottom:1px solid rgba(232,234,245,0.2);}
+.scale-figure figcaption .img-credit a:hover{color:var(--plasma);border-color:var(--plasma);}
+.sources-strip{padding:2.2rem 3rem;border-top:1px solid rgba(232,234,245,0.06);position:relative;z-index:1;}
+.sources-title{font-size:0.52rem;letter-spacing:0.25em;text-transform:uppercase;color:rgba(232,234,245,0.32);margin-bottom:0.6rem;}
+.sources-text{font-family:'Space Mono',monospace;font-size:0.68rem;letter-spacing:0.02em;color:rgba(232,234,245,0.4);line-height:1.9;}
+.sources-text a{color:rgba(232,234,245,0.6);text-decoration:none;border-bottom:1px solid rgba(232,234,245,0.25);}
+.sources-text a:hover{color:var(--plasma);border-color:var(--plasma);}
+.section-divider{width:100%;height:1px;background:linear-gradient(to right,transparent,rgba(79,195,247,0.15),transparent);border:none;margin:0;}
+.page-nav{display:flex;justify-content:space-between;align-items:center;padding:2.5rem 3rem;border-top:1px solid rgba(232,234,245,0.06);position:relative;z-index:1;}
+.page-nav a{font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(232,234,245,0.45);text-decoration:none;display:flex;align-items:center;gap:0.6rem;transition:color 0.3s;}
+.page-nav a:hover{color:var(--plasma);}
+footer{position:relative;z-index:1;padding:2.5rem 3rem;border-top:1px solid rgba(232,234,245,0.06);background:var(--deep);display:flex;justify-content:space-between;align-items:center;}
+.footer-brand{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:0.3em;color:var(--gold);opacity:0.4;text-decoration:none;}
+.footer-copy{font-size:0.52rem;letter-spacing:0.2em;color:rgba(232,234,245,0.2);text-transform:uppercase;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scanline{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity 0.7s ease,transform 0.7s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+@media(max-width:768px){nav{padding:1rem 1.5rem;}.nav-links{gap:0.8rem;}.nav-link{font-size:0.52rem;}}
+@media(max-width:640px){.glance-grid{grid-template-columns:1fr 1fr;}.feature-split{grid-template-columns:1fr;gap:2rem;}.section{padding:5rem 1.5rem;}.hero{padding:0 1.5rem 5rem;}.mission-item{grid-template-columns:1fr;gap:0.4rem;}.page-nav{padding:2rem 1.5rem;flex-direction:column;gap:1rem;}footer{flex-direction:column;gap:0.8rem;text-align:center;padding:1.8rem 1.5rem;}.sources-strip{padding:1.8rem 1.5rem;}}
+</style>
+</head>
+<body>
+<canvas id="starfield"></canvas>
+<nav>
+  <a href="https://galactic.website/" class="nav-logo">GALACTIC</a>
+  <div class="nav-links">
+    <a href="https://galactic.website/#planets" class="nav-link">Planets</a>
+    <a href="https://galactic.website/solar-system-guide.html" class="nav-link">Solar System Guide</a>
+    <a href="https://galactic.website/solar-system.html" class="nav-link">Interactive Model</a>
+    <a href="https://galactic.website/timeline.html" class="nav-link">Timeline</a>
+    <a href="https://galactic.website/" class="nav-link">&#8592; Home</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-fade"></div>
+
+  <div class="hero-inner">
+    <!-- LEFT: text -->
+    <div class="hero-content">
+      <p class="hero-eyebrow">Terrestrial Planet &middot; 0.72 AU from the Sun</p>
+      <h1 class="hero-title">VEN<span class="accent">US</span></h1>
+      <p class="hero-sub">Earth's closest planetary neighbor in size and structure — and the hottest world in the Solar System. Beneath brilliant, unbroken clouds lies a crushing, volcanic landscape shaped by a runaway greenhouse effect.</p>
+    </div>
+
+    <!-- RIGHT: planet image -->
+    <div class="hero-planet">
+      <div class="planet-glow" aria-hidden="true"></div>
+      <img
+        src="venus.jpg"
+        alt="Venus — NASA/JPL Magellan radar mosaic of the planet's volcanic surface, normally hidden beneath thick clouds"
+        width="1280"
+        height="1280"
+      >
+      <div class="planet-rim" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <a href="#orbit" class="hero-scroll" aria-label="Scroll to explore"><div class="scroll-line"></div>Scroll to explore <span class="scroll-arrow">↓</span></a>
+</section>
+
+<hr class="section-divider">
+
+<section class="section" id="orbit">
+  <div class="section-inner">
+    <p class="section-label reveal">Orbit &amp; Time</p>
+    <h2 class="section-title reveal">A GENTLER ORBIT, A STRANGER SPIN</h2>
+    <div class="prose reveal">
+      <p>Venus completes one trip around the Sun in about 225 Earth days — roughly 62% of an Earth year. It orbits closer to the Sun than Earth does, which means a shorter path to travel and a faster orbital speed, the way anything circling closer to a large gravitational source has to move faster just to stay up. The diagram below shows Venus and Earth orbiting the Sun to scale, moving at their true relative speeds.</p>
+    </div>
+    <div class="orbit-diagram reveal" role="img" aria-label="Diagram of the Sun with Venus and Earth orbiting at their true relative speeds. Venus completes an orbit every 225 Earth days; Earth completes an orbit every 365 days.">
+      <div class="orbit-sun" aria-hidden="true"></div>
+      <div class="orbit-path orbit-path-earth" aria-hidden="true"></div>
+      <div class="orbit-path orbit-path-venus" aria-hidden="true"></div>
+      <div class="orbit-pivot orbit-pivot-earth" aria-hidden="true"><span class="orbit-dot orbit-dot-earth"></span></div>
+      <div class="orbit-pivot orbit-pivot-venus" aria-hidden="true"><span class="orbit-dot orbit-dot-venus"></span></div>
+    </div>
+    <div class="orbit-legend reveal" aria-hidden="true">
+      <div class="orbit-legend-item"><span class="legend-dot legend-dot-venus"></span>Venus &middot; 225 Days</div>
+      <div class="orbit-legend-item"><span class="legend-dot legend-dot-earth"></span>Earth &middot; 365 Days</div>
+    </div>
+    <div class="prose reveal">
+      <p>Notice how much closer Venus and Earth's paces are compared with Mercury's blistering lap around the Sun. Venus is a far gentler contrast to Earth's orbit — a reminder that "faster" and "slower" in the Solar System is really just a function of how close a planet sits to the Sun's gravity.</p>
+    </div>
+    <div class="highlight reveal">
+      <p>Here's one of Venus's strangest quirks: a day on Venus lasts longer than its year. Venus takes about 243 Earth days to rotate once on its axis, but only 225 Earth days to complete a full orbit — so its "day" outlasts its "year." Stranger still, Venus spins backwards. Nearly every planet, including Earth, rotates counterclockwise when viewed from above the Sun's north pole; Venus alone turns the opposite way. Stand on its surface and you'd see the Sun rise in the west and set in the east. Because that reversed spin works against the planet's orbital motion, a true sunrise-to-sunrise day on Venus is "only" about 117 Earth days — still nearly four months, but far shorter than the 243-day sidereal rotation.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<section class="section" id="glance">
+  <div class="section-inner">
+    <p class="section-label reveal">Quick Facts</p>
+    <h2 class="section-title reveal">VENUS AT A GLANCE</h2>
+    <div class="glance-grid reveal">
+      <div class="glance-item"><span class="glance-val">225</span><span class="glance-label">Days per Year</span><span class="glance-desc">A day on Venus is even longer — about 243 Earth days — thanks to its extremely slow, backwards rotation.</span></div>
+      <div class="glance-item"><span class="glance-val">12,104 km</span><span class="glance-label">Diameter</span><span class="glance-desc">About 95% of Earth's diameter — closer in size to Earth than any other planet.</span></div>
+      <div class="glance-item"><span class="glance-val">0</span><span class="glance-label">Moons</span><span class="glance-desc">Venus has no natural satellites — one of only two planets in the Solar System without any.</span></div>
+      <div class="glance-item"><span class="glance-val">467&deg;C</span><span class="glance-label">Avg. Surface Temp</span><span class="glance-desc">Hot enough to melt lead. The hottest planet in the Solar System, despite not being closest to the Sun.</span></div>
+      <div class="glance-item"><span class="glance-val">93&times; Earth</span><span class="glance-label">Surface Pressure</span><span class="glance-desc">A ~96.5% carbon-dioxide atmosphere presses down with the crushing force of Earth's oceans, 900 metres deep.</span></div>
+      <div class="glance-item"><span class="glance-val">0.72 AU</span><span class="glance-label">Distance from Sun</span><span class="glance-desc">Our closest planetary neighbor — at its nearest, only about 40 million kilometres from Earth.</span></div>
+    </div>
+    <div class="prose reveal">
+      <p>Venus is a planet of contradictions. It's the closest planet to Earth, similar in size and mass, and yet almost nothing about conditions there resembles home. It's the hottest planet in the Solar System despite not being the closest to the Sun. It has a longer day than year. It spins the "wrong" way. And its brilliant appearance in our night sky belies a surface that would crush and cook anything we've ever sent there within a couple of hours. Few planets reward a closer look quite like Venus does.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<section class="section" id="extremes">
+  <div class="section-inner">
+    <p class="section-label reveal">Temperature &amp; Atmosphere</p>
+    <h2 class="section-title reveal">A WORLD OF EXTREMES</h2>
+    <div class="prose reveal">
+      <p>Mercury orbits, on average, about 58 million kilometres from the Sun. Venus orbits nearly twice as far out, at roughly 108 million kilometres. If distance from the Sun were all that mattered, Venus should be noticeably cooler than Mercury. Instead, Venus is the hottest planet in the Solar System by a wide margin — hot enough to melt lead, at a scorching average of about 467&deg;C, compared with Mercury's daytime peak of 430&deg;C. The reason has almost nothing to do with distance from the Sun, and everything to do with atmosphere.</p>
+      <p>Venus and Earth likely started out more alike than any other two planets in the Solar System — similar size, similar rock, quite possibly similar amounts of water. But Venus formed close enough to the Sun to receive noticeably more sunlight than Earth. That extra heat evaporated more water into the atmosphere as vapor — and water vapor is itself a powerful greenhouse gas, so more vapor trapped more heat, which evaporated still more water, in a self-reinforcing feedback loop known as a runaway greenhouse effect. Eventually, any oceans Venus once had are thought to have boiled away entirely. High in the atmosphere, sunlight split the water vapor apart; the light hydrogen atoms escaped to space, while the oxygen combined with surface rocks. Without liquid water left to dissolve atmospheric carbon dioxide into rock the way it does on Earth, Venus's CO2 had nowhere to go — and over billions of years, it built up into the crushing, heat-trapping atmosphere we see today.</p>
+    </div>
+    <div class="highlight reveal">
+      <p>Just how extreme is Venus's surface? At 467&deg;C, it's hot enough to melt lead (327&deg;C) and zinc (420&deg;C). The atmospheric pressure at the surface is about 93 times Earth's sea-level pressure — equivalent to the crushing pressure roughly 900 metres beneath the ocean's surface here on Earth. No lander has ever survived on Venus's surface for more than about two hours.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<section class="section" id="atmosphere">
+  <div class="section-inner">
+    <p class="section-label reveal">The Sky Above</p>
+    <h2 class="section-title reveal">THE ATMOSPHERE</h2>
+    <div class="prose reveal">
+      <p>Venus has by far the most massive atmosphere of any rocky planet in the Solar System — about 93 times the mass of Earth's atmosphere, pressing straight down on the surface. Standing on Venus would feel less like standing on a planet and more like standing at the bottom of a deep ocean. No spacecraft has ever survived it for more than a couple of hours.</p>
+    </div>
+    <div class="feature-split reveal">
+      <div class="feature-block">
+        <h3>A Carbon-Dioxide Blanket</h3>
+        <p>About 96.5% of Venus's atmosphere is carbon dioxide, with most of the rest nitrogen and only faint traces of other gases. CO2 is a greenhouse gas: it lets visible sunlight pass through freely, but absorbs the infrared heat radiating back up from the surface and re-emits much of it back down instead of letting it escape to space. With this much CO2 stacked 93 atmospheres deep, almost none of the surface's heat can escape — the single biggest reason Venus is hotter than Mercury, despite being roughly twice as far from the Sun.</p>
+      </div>
+      <div class="feature-block">
+        <h3>Sulfuric Acid Clouds</h3>
+        <p>Venus's brilliant, unbroken cloud deck sits high above the surface, roughly 45 to 70 kilometres up, made not of water droplets like Earth's clouds but of concentrated sulfuric acid. These clouds reflect about 70% of incoming sunlight back into space — more than any other planet — which is exactly why Venus outshines every star and every other planet in Earth's sky. At the cloud tops, winds howl around the planet at over 300 km/h, circling all the way around Venus in just four Earth days — a phenomenon called "super-rotation" that's roughly 60 times faster than the solid planet beneath it rotates, and still not fully explained.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<section class="section" id="surface">
+  <div class="section-inner">
+    <p class="section-label reveal">Surface &amp; Geology</p>
+    <h2 class="section-title reveal">SURFACE &amp; GEOLOGY</h2>
+    <div class="prose reveal">
+      <p>Because Venus's clouds never part, no camera has ever photographed its surface from orbit in visible light. Almost everything we know about Venusian geology comes from radar, which can see straight through the clouds. NASA's Magellan orbiter used exactly this technique in the early 1990s, and the landscape it revealed was stranger than anyone expected: a young, overwhelmingly volcanic world unlike anywhere else in the Solar System.</p>
+      <p>More than 80% of Venus's surface is covered in smooth volcanic plains, built up by lava flows spreading across the landscape over time. Radar has identified upward of 1,600 major volcanoes and hundreds of thousands of smaller ones — more volcanoes than any other planet, by a wide margin. Some resemble Hawaii's shield volcanoes, scaled up to continent-sized proportions.</p>
+    </div>
+    <div class="feature-split reveal">
+      <div class="feature-block">
+        <h3>Maxwell Montes</h3>
+        <p>Venus isn't just volcanic plains — it also has genuine mountains. Maxwell Montes, in the highland region called Ishtar Terra, rises about 11 kilometres above Venus's average surface elevation, taller than Mount Everest stands above sea level on Earth. It's the highest point on the planet, and one of the few places cool enough — relatively speaking — for an unusual metallic "snow" (likely condensed lead and bismuth compounds) to coat its peaks.</p>
+      </div>
+      <div class="feature-block">
+        <h3>Coronae</h3>
+        <p>Among Venus's strangest features are coronae — huge, roughly circular structures, sometimes hundreds of kilometres across, found nowhere else in the Solar System. They form where plumes of hot mantle material rise toward the surface, bulge the crust upward, then cool and collapse back down, leaving a ring of fractures and ridges behind. Coronae offer some of the best direct evidence for how Venus moves heat toward its surface without Earth-style plate tectonics.</p>
+      </div>
+    </div>
+    <div class="prose reveal">
+      <p>Perhaps the biggest surprise from Magellan's data was how young Venus's surface looks. Impact craters accumulate at a fairly predictable rate over time, and Venus has remarkably few of them, scattered almost evenly across the whole planet. That pattern suggests the entire surface may have been resurfaced by intense volcanic activity sometime in the last 300 to 500 million years — recent, on a planetary timescale. Whether that happened as one catastrophic global event or through longer, more gradual regional volcanism is still an open question. What isn't in doubt is that Venus may not be finished changing: in 2023, scientists comparing two Magellan radar passes of the volcano Maat Mons, taken eight months apart in 1991, found a vent that had visibly changed shape — the first direct evidence that Venus may still be volcanically active today.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<section class="section" id="moons">
+  <div class="section-inner">
+    <p class="section-label reveal">Satellites</p>
+    <h2 class="section-title reveal">A PLANET WITH NO MOONS</h2>
+    <div class="prose reveal">
+      <p>Venus has zero natural satellites. That puts it in a small club with just one other member: Mercury. Every other planet in the Solar System has at least one moon, and the outer gas giants have dozens each. Earth, despite being similar in size to Venus, has one of the largest moons relative to its host planet of any in the Solar System. So why did Venus end up with none?</p>
+      <p>Part of the answer may simply be location. Venus orbits close enough to the Sun that the Sun's own gravity makes it difficult for a moon to hold a stable, wide orbit around Venus over billions of years — beyond a certain distance, the Sun's pull would simply take over and steal the moon away. That leaves only a narrow band of possible stable orbits close to the planet, and it's possible Venus never captured or formed a moon that fit within it.</p>
+    </div>
+    <div class="highlight reveal">
+      <p>One especially intriguing hypothesis connects Venus's missing moon to its backwards spin. Some researchers have proposed that Venus once had a moon, formed the same way Earth's Moon was — from debris after a giant early collision — but that a second, later impact reversed the planet's rotation. That reversal would have caused the original moon to slowly spiral inward under tidal forces until it eventually crashed back into the planet, leaving Venus moonless and spinning backwards at the same time. It's a compelling idea, but it remains speculative — any trace of such an ancient impact would likely have been erased long ago by Venus's young, constantly resurfaced ground.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<section class="section" id="exploration">
+  <div class="section-inner">
+    <p class="section-label reveal">Space Missions</p>
+    <h2 class="section-title reveal">EXPLORING VENUS</h2>
+    <div class="prose reveal">
+      <p>Venus was the target of humanity's very first successful interplanetary mission, and it has drawn spacecraft ever since — though its heat, pressure, and corrosive clouds have made it one of the most punishing places in the Solar System to explore. Nearly everything we know about its surface comes from a small number of missions willing to brave conditions no other planet in the Solar System can match.</p>
+    </div>
+    <div class="mission-list reveal">
+      <div class="mission-item">
+        <div class="mission-year">1961–85</div>
+        <div>
+          <div class="mission-name">Venera Program — Soviet Union</div>
+          <p class="mission-desc">Between 1961 and 1985, the Soviet Union launched more than a dozen Venera spacecraft to Venus, racking up a string of planetary firsts. Venera 4 became the first spacecraft to transmit data from within another planet's atmosphere in 1967. Venera 7 achieved the first successful landing on another planet in 1970, surviving just 23 minutes before the heat and pressure destroyed it. Venera 9 returned the first images ever taken from the surface of another planet in 1975. No lander survived longer than about two hours — a testament to just how hostile the Venusian surface really is.</p>
+        </div>
+      </div>
+      <div class="mission-item">
+        <div class="mission-year">1990–94</div>
+        <div>
+          <div class="mission-name">Magellan — NASA</div>
+          <p class="mission-desc">Venus's thick clouds make its surface invisible to ordinary cameras, so NASA's Magellan orbiter used radar instead, bouncing radio waves off the ground and measuring their echoes. Over four years, Magellan mapped about 98% of the surface at resolutions far better than anything before it, revealing a landscape covered in volcanoes, lava plains, and geological features found nowhere else in the Solar System. Magellan remains the primary source for nearly all modern maps of Venus.</p>
+        </div>
+      </div>
+      <div class="mission-item">
+        <div class="mission-year">2015–25</div>
+        <div>
+          <div class="mission-name">Akatsuki — JAXA</div>
+          <p class="mission-desc">Japan's Akatsuki spacecraft studied Venus's atmosphere from orbit for nearly a decade, after an engine failure forced it to circle the Sun for five extra years before a second, successful attempt to enter orbit in December 2015. It tracked the planet's cloud patterns, discovered the largest stationary atmospheric gravity wave ever recorded in the Solar System, and helped explain the physics behind Venus's ferociously fast super-rotating winds. JAXA lost contact with the spacecraft in April 2024 and formally ended the mission in September 2025.</p>
+        </div>
+      </div>
+      <div class="mission-item">
+        <div class="mission-year">2030s</div>
+        <div>
+          <div class="mission-name">DAVINCI, VERITAS &amp; EnVision — NASA / ESA</div>
+          <p class="mission-desc">With Akatsuki retired, Venus is temporarily without a dedicated spacecraft — but not for long. NASA's DAVINCI mission will send a probe plunging through the atmosphere to sample its chemistry all the way to the surface, currently targeting a launch around December 2030. NASA's VERITAS and ESA's EnVision will orbit Venus with radar far sharper than Magellan's, mapping the surface in enough detail to search for signs of ongoing volcanic and tectonic activity, with both currently targeting launches in 2031. All three missions have faced funding pressure and schedule changes over the years, but together they represent the first dedicated return to Venus by NASA and ESA in more than three decades.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<section class="section" id="context">
+  <div class="section-inner">
+    <p class="section-label reveal">Bigger Picture</p>
+    <h2 class="section-title reveal">VENUS IN THE SOLAR SYSTEM</h2>
+    <div class="prose reveal">
+      <p>Venus holds a special place in the story of the Solar System. It's the second planet from the Sun, Earth's nearest neighbor, and for most of human history the brightest point of light in the night sky after the Moon — bright enough to cast faint shadows on a clear night, and mistaken by ancient observers for two separate objects: a "morning star" and an "evening star."</p>
+      <p>Venus and Earth are sometimes called sister planets, and on paper they have a lot in common: similar size, similar mass, similar rocky composition, and likely a similar starting point almost 4.6 billion years ago. But that's where the resemblance ends. One planet developed oceans, a stable climate, and life. The other lost its water, choked on its own atmosphere, and became the hottest place in the Solar System. Understanding exactly where and why these two "sisters" diverged so dramatically is one of the most important open questions in planetary science — not just for Venus, but for what it tells us about the fate of Earth-like planets everywhere, including those now being discovered around other stars.</p>
+    </div>
+    <div class="context-strip reveal">
+      <p>Every mission to Venus adds a piece to a puzzle that's still far from solved: how does a planet so similar to Earth end up so different? Its runaway greenhouse effect is a real-world case study in climate feedback loops. Its retrograde spin and lack of moons challenge our models of planetary formation. Venus isn't just our nearest neighbor — it's a warning, a mystery, and quite possibly a preview of climates we'd do well to avoid.</p>
+      <p>Explore the other worlds of our solar system, or launch the <a href="https://galactic.website/solar-system.html">interactive Solar System</a> to see Venus's orbit in real time alongside all eight planets. For the full story of how we got here, visit the <a href="https://galactic.website/solar-system-guide.html">Solar System Guide</a>.</p>
+    </div>
+  </div>
+</section>
+
+<div class="sources-strip">
+  <p class="sources-title">Sources &amp; Credits</p>
+  <p class="sources-text">Planetary data via <a href="https://solarsystem.nasa.gov/planets/venus/overview/" target="_blank" rel="noopener">NASA</a>. Global Venus radar mosaic image via <a href="https://photojournal.jpl.nasa.gov/target/Venus" target="_blank" rel="noopener">NASA/JPL-Caltech</a>.</p>
+</div>
+
+<div class="page-nav">
+  <a href="https://galactic.website/#planets">&#8592; All Planets</a>
+  <a href="https://galactic.website/solar-system-guide.html">Solar System Guide &#8599;</a>
+</div>
+
+<footer>
+  <a href="https://galactic.website/" class="footer-brand">GALACTIC</a>
+  <p class="footer-copy">&copy; <span id="yr"></span> Galactic. All rights reserved.</p>
+</footer>
+
+<script>
+const canvas=document.getElementById('starfield'),ctx=canvas.getContext('2d');
+let stars=[];
+function resize(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
+function initStars(){stars=[];for(let i=0;i<280;i++)stars.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*1.3+0.15,speed:Math.random()*0.0008+0.0002,phase:Math.random()*Math.PI*2,a:Math.random()*0.5+0.15});}
+function drawStars(t){ctx.clearRect(0,0,canvas.width,canvas.height);stars.forEach(s=>{// Use a very slow sine — t is in seconds, so t*s.speed gives a cycle every few seconds
+const a=s.a*(0.55+0.45*Math.sin(t*s.speed+s.phase));ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(232,234,245,${a})`;ctx.fill();});requestAnimationFrame(drawStars);}
+window.addEventListener('resize',()=>{resize();initStars();});
+resize();initStars();requestAnimationFrame(drawStars);
+const io=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target);}});},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+document.getElementById('yr').textContent=new Date().getFullYear();
+</script>
+</body>
+</html>
