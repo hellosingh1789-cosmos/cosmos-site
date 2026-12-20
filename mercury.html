@@ -34,145 +34,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
-<style>
-*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
-:root{--void:#02030a;--deep:#070b18;--star-white:#e8eaf5;--gold:#f0c040;--plasma:#4fc3f7;--mercury:#b5b5b0;}
-html{scroll-behavior:smooth;}
-body{background:var(--void);color:var(--star-white);font-family:'Space Mono',monospace;overflow-x:hidden;}
-#starfield{position:fixed;inset:0;z-index:0;pointer-events:none;}
-nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;justify-content:space-between;align-items:center;padding:1.5rem 3rem;background:linear-gradient(to bottom,rgba(2,3,10,0.95),transparent);backdrop-filter:blur(4px);}
-.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:0.3em;color:var(--gold);text-decoration:none;}
-.nav-links{display:flex;align-items:center;gap:1.4rem;}
-.nav-link{font-size:0.62rem;letter-spacing:0.18em;text-transform:uppercase;color:rgba(232,234,245,0.55);text-decoration:none;transition:color 0.3s;}
-.nav-link:hover{color:var(--plasma);}
-.hero{position:relative;min-height:100vh;display:flex;align-items:center;padding:0 3rem;z-index:1;overflow:hidden;}
-.hero-bg{position:absolute;inset:0;z-index:0;background:radial-gradient(ellipse at 65% 50%,rgba(181,181,176,0.07) 0%,transparent 60%),radial-gradient(ellipse at 20% 80%,rgba(79,195,247,0.03) 0%,transparent 50%),var(--void);}
-.hero-fade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to bottom,rgba(2,3,10,0.55) 0%,rgba(2,3,10,0.0) 20%,rgba(2,3,10,0.0) 80%,var(--void) 100%);}
-/* Two-column hero layout */
-.hero-inner{position:relative;z-index:2;width:100%;max-width:1400px;margin:0 auto;display:grid;grid-template-columns:55% 45%;align-items:center;gap:2rem;padding-top:6rem;padding-bottom:6rem;}
-.hero-content{position:relative;z-index:2;}
-.hero-eyebrow{font-size:0.6rem;letter-spacing:0.5em;text-transform:uppercase;color:var(--mercury);margin-bottom:1.2rem;display:flex;align-items:center;gap:1rem;}
-.hero-eyebrow::before{content:'';width:40px;height:1px;background:var(--mercury);}
-.hero-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(4rem,9vw,9rem);letter-spacing:0.01em;line-height:0.88;animation:fadeUp 0.9s ease forwards;opacity:0;animation-delay:0.2s;}
-.hero-title .accent{color:var(--mercury);}
-.hero-sub{font-family:'Crimson Pro',serif;font-size:clamp(0.95rem,1.6vw,1.18rem);font-style:italic;color:rgba(232,234,245,0.7);max-width:480px;margin-top:1.8rem;line-height:1.75;animation:fadeUp 0.9s ease forwards;opacity:0;animation-delay:0.45s;}
-/* Mercury planet image — right side */
-.hero-planet{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;}
-.planet-glow{position:absolute;z-index:1;width:min(520px,80%);aspect-ratio:1/1;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(181,181,176,0.16) 0%,rgba(79,195,247,0.05) 45%,transparent 72%);filter:blur(60px);pointer-events:none;animation:fadeUp 1.6s ease forwards;opacity:0;animation-delay:0.3s;}
-.hero-planet img{position:relative;z-index:2;width:min(620px,96%);height:auto;display:block;animation:planetFadeIn 1.4s ease forwards;opacity:0;animation-delay:0.55s;-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 0%,#000 90%,transparent 100%);mask-image:radial-gradient(circle at 50% 50%,#000 0%,#000 90%,transparent 100%);}
-.planet-rim{position:absolute;z-index:3;width:min(620px,96%);aspect-ratio:1/1;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 36% 32%,transparent 48%,rgba(2,3,10,0.5) 88%,rgba(2,3,10,0.78) 100%);mix-blend-mode:multiply;pointer-events:none;}
-@keyframes planetFadeIn{from{opacity:0;transform:translateY(14px) scale(0.97);}to{opacity:1;transform:translateY(0) scale(1);}}
-/* Scroll indicator — bottom left */
-.hero-scroll{position:absolute;bottom:2.5rem;left:3rem;font-size:0.55rem;letter-spacing:0.3em;text-transform:uppercase;color:rgba(232,234,245,0.42);text-decoration:none;display:flex;align-items:center;gap:0.8rem;animation:fadeUp 0.9s ease forwards;opacity:0;animation-delay:0.7s;z-index:3;cursor:pointer;transition:color 0.4s ease;}
-.hero-scroll:hover,.hero-scroll:focus-visible{color:rgba(232,234,245,0.7);}
-.scroll-line{width:48px;height:1px;background:rgba(232,234,245,0.15);position:relative;overflow:hidden;flex-shrink:0;}
-.scroll-line::after{content:'';position:absolute;inset:0;background:var(--mercury);animation:scanline 2s ease-in-out infinite;}
-.scroll-arrow{display:inline-block;font-size:1.3rem;line-height:1;margin-left:0.5rem;animation:scrollArrowDrift 2.6s ease-in-out infinite;}
-@keyframes scrollArrowDrift{0%,100%{transform:translateY(0);}50%{transform:translateY(4px);}}
-/* Responsive */
-@media(max-width:900px){
-  .hero-inner{grid-template-columns:1fr;gap:0;padding-top:9rem;padding-bottom:4rem;}
-  .hero-planet{order:-1;margin-bottom:0;}
-  .hero-planet img{width:min(340px,72%);}
-  .planet-rim{width:min(340px,72%);}
-  .planet-glow{width:min(300px,60%);}
-  .hero{padding:0 2rem;}
-  .hero-scroll{left:2rem;bottom:1.8rem;}
-}
-@media(max-width:640px){
-  .hero{padding:0 1.5rem;}
-  .hero-inner{padding-top:8rem;padding-bottom:3rem;}
-  .hero-planet img{width:min(260px,78%);}
-  .planet-rim{width:min(260px,78%);}
-  .planet-glow{width:min(220px,62%);}
-  .hero-scroll{left:1.5rem;}
-}
-.section{position:relative;z-index:1;padding:7rem 3rem;}
-.section-inner{max-width:820px;margin:0 auto;}
-.section-label{font-size:0.58rem;letter-spacing:0.5em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem;display:flex;align-items:center;gap:1rem;}
-.section-label::before{content:'';width:40px;height:1px;background:var(--gold);}
-.section-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,5vw,4rem);letter-spacing:0.04em;line-height:0.95;margin-bottom:2.5rem;}
-.prose p{font-family:'Crimson Pro',serif;font-size:1.08rem;color:rgba(232,234,245,0.72);line-height:1.85;margin-bottom:1.5rem;}
-.prose p:last-child{margin-bottom:0;}
-.glance-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5px;background:rgba(255,255,255,0.04);margin-bottom:3.5rem;}
-.glance-item{background:var(--deep);padding:1.8rem 1.6rem;display:flex;flex-direction:column;gap:0.5rem;}
-.glance-val{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:0.06em;color:var(--mercury);line-height:1;}
-.glance-label{font-size:0.52rem;letter-spacing:0.25em;text-transform:uppercase;color:rgba(232,234,245,0.4);}
-.glance-desc{font-family:'Crimson Pro',serif;font-size:0.88rem;color:rgba(232,234,245,0.5);line-height:1.6;margin-top:0.3rem;}
-.highlight{border-left:3px solid var(--mercury);padding:1.4rem 1.8rem;background:rgba(181,181,176,0.04);margin:2rem 0;}
-.highlight p{font-family:'Crimson Pro',serif;font-size:1.05rem;color:rgba(232,234,245,0.78);line-height:1.78;margin:0;}
-.feature-split{display:grid;grid-template-columns:1fr 1fr;gap:3rem;margin-top:2rem;}
-.feature-block h3{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:0.1em;color:var(--plasma);margin-bottom:0.9rem;}
-.feature-block p{font-family:'Crimson Pro',serif;font-size:1rem;color:rgba(232,234,245,0.65);line-height:1.8;}
-.mission-list{display:flex;flex-direction:column;gap:0;margin-top:1rem;}
-.mission-item{display:grid;grid-template-columns:100px 1fr;gap:2rem;padding:2rem 0;border-bottom:1px solid rgba(232,234,245,0.06);}
-.mission-item:last-child{border-bottom:none;}
-.mission-year{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:0.1em;color:var(--gold);padding-top:0.15rem;}
-.mission-name{font-size:0.65rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:var(--star-white);margin-bottom:0.6rem;}
-.mission-desc{font-family:'Crimson Pro',serif;font-size:1rem;color:rgba(232,234,245,0.62);line-height:1.75;}
-.context-strip{background:rgba(7,11,24,0.7);border:1px solid rgba(232,234,245,0.06);border-left:3px solid var(--gold);padding:2rem 2.2rem;margin-top:2rem;}
-.context-strip p{font-family:'Crimson Pro',serif;font-size:1.05rem;color:rgba(232,234,245,0.68);line-height:1.8;margin-bottom:1rem;}
-.context-strip a{color:var(--plasma);text-decoration:none;border-bottom:1px solid rgba(79,195,247,0.35);transition:color 0.3s ease,border-color 0.3s ease;}
-.context-strip a:hover{color:var(--star-white);border-color:var(--star-white);}
-.context-strip p:last-child{margin-bottom:0;}
-/* Orbital diagram — Mercury vs Earth orbit comparison */
-.orbit-diagram{--od-size:480px;--od-sun:72px;--od-mercury-orbit:224px;--od-earth-orbit:420px;--od-mercury-dot:17px;--od-earth-dot:24px;position:relative;width:var(--od-size);height:var(--od-size);margin:3.5rem auto 2.5rem;}
-.orbit-sun{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:var(--od-sun);height:var(--od-sun);border-radius:50%;background:radial-gradient(circle at 38% 32%,#fbe192,var(--gold) 55%,#a9791f 100%);box-shadow:0 0 34px rgba(240,192,64,0.28),0 0 8px rgba(240,192,64,0.4);z-index:2;}
-.orbit-path{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(232,234,245,0.14);z-index:1;}
-.orbit-path-earth{border-color:rgba(79,195,247,0.12);}
-.orbit-path-mercury{width:var(--od-mercury-orbit);height:var(--od-mercury-orbit);}
-.orbit-path-earth{width:var(--od-earth-orbit);height:var(--od-earth-orbit);}
-.orbit-pivot{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;animation:od-spin linear infinite;z-index:3;}
-.orbit-pivot-mercury{width:var(--od-mercury-orbit);height:var(--od-mercury-orbit);animation-duration:4s;}
-.orbit-pivot-earth{width:var(--od-earth-orbit);height:var(--od-earth-orbit);animation-duration:16.6s;}
-.orbit-dot{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);border-radius:50%;display:block;}
-.orbit-dot-mercury{width:var(--od-mercury-dot);height:var(--od-mercury-dot);background:radial-gradient(circle at 35% 30%,#dcdcd6,#9a9a94 55%,#5c5c56 100%);box-shadow:inset -1.5px -2px 3px rgba(0,0,0,0.5),0 0 6px rgba(181,181,176,0.22);}
-.orbit-dot-earth{width:var(--od-earth-dot);height:var(--od-earth-dot);background:radial-gradient(circle at 35% 30%,#8fd0ff,#2f7fc0 55%,#123252 100%);box-shadow:inset -2px -3px 4px rgba(0,0,0,0.5),0 0 8px rgba(79,195,247,0.22);}
-@keyframes od-spin{from{transform:translate(-50%,-50%) rotate(0deg);}to{transform:translate(-50%,-50%) rotate(360deg);}}
-.orbit-legend{display:flex;gap:2.4rem;justify-content:center;flex-wrap:wrap;margin:0 auto 3rem;}
-.orbit-legend-item{display:flex;align-items:center;gap:0.65rem;font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(232,234,245,0.5);}
-.legend-dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0;}
-.legend-dot-mercury{background:radial-gradient(circle at 35% 30%,#dcdcd6,#8f8f8a 60%,#55554f 100%);}
-.legend-dot-earth{background:radial-gradient(circle at 35% 30%,#8fd0ff,#2f6fb0 60%,#123252 100%);}
-@media(prefers-reduced-motion:reduce){.orbit-pivot-mercury,.orbit-pivot-earth{animation:none;}}
-@media(max-width:900px){.orbit-diagram{--od-size:380px;--od-sun:58px;--od-mercury-orbit:178px;--od-earth-orbit:330px;--od-mercury-dot:15px;--od-earth-dot:20px;}}
-@media(max-width:640px){.orbit-diagram{--od-size:270px;--od-sun:43px;--od-mercury-orbit:128px;--od-earth-orbit:238px;--od-mercury-dot:12px;--od-earth-dot:17px;margin:2.5rem auto 2rem;}.orbit-legend{gap:1.6rem;margin-bottom:2.5rem;}}
-.scale-figure{margin:2.8rem 0;}
-.scale-figure img{display:block;width:100%;height:auto;border:1px solid rgba(232,234,245,0.08);}
-.scale-figure figcaption p{font-family:'Crimson Pro',serif;font-style:italic;font-size:0.92rem;color:rgba(232,234,245,0.5);line-height:1.7;margin-top:1rem;margin-bottom:0;}
-.scale-figure figcaption .img-credit{font-family:'Space Mono',monospace;font-style:normal;font-size:0.58rem;letter-spacing:0.18em;text-transform:uppercase;color:rgba(232,234,245,0.32);margin-top:0.6rem;}
-.scale-figure figcaption .img-credit a{color:rgba(232,234,245,0.45);text-decoration:none;border-bottom:1px solid rgba(232,234,245,0.2);}
-.scale-figure figcaption .img-credit a:hover{color:var(--plasma);border-color:var(--plasma);}
-.sources-strip{padding:2.2rem 3rem;border-top:1px solid rgba(232,234,245,0.06);position:relative;z-index:1;}
-.sources-title{font-size:0.52rem;letter-spacing:0.25em;text-transform:uppercase;color:rgba(232,234,245,0.32);margin-bottom:0.6rem;}
-.sources-text{font-family:'Space Mono',monospace;font-size:0.68rem;letter-spacing:0.02em;color:rgba(232,234,245,0.4);line-height:1.9;}
-.sources-text a{color:rgba(232,234,245,0.6);text-decoration:none;border-bottom:1px solid rgba(232,234,245,0.25);}
-.sources-text a:hover{color:var(--plasma);border-color:var(--plasma);}
-.section-divider{width:100%;height:1px;background:linear-gradient(to right,transparent,rgba(79,195,247,0.15),transparent);border:none;margin:0;}
-.page-nav{display:flex;justify-content:space-between;align-items:center;padding:2.5rem 3rem;border-top:1px solid rgba(232,234,245,0.06);position:relative;z-index:1;}
-.page-nav a{font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(232,234,245,0.45);text-decoration:none;display:flex;align-items:center;gap:0.6rem;transition:color 0.3s;}
-.page-nav a:hover{color:var(--plasma);}
-footer{position:relative;z-index:1;padding:2.5rem 3rem;border-top:1px solid rgba(232,234,245,0.06);background:var(--deep);display:flex;justify-content:space-between;align-items:center;}
-.footer-brand{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:0.3em;color:var(--gold);opacity:0.4;text-decoration:none;}
-.footer-copy{font-size:0.52rem;letter-spacing:0.2em;color:rgba(232,234,245,0.2);text-transform:uppercase;}
-@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
-@keyframes scanline{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
-.reveal{opacity:0;transform:translateY(24px);transition:opacity 0.7s ease,transform 0.7s ease;}
-.reveal.visible{opacity:1;transform:translateY(0);}
-@media(max-width:768px){nav{padding:1rem 1.5rem;}.nav-links{gap:0.8rem;}.nav-link{font-size:0.52rem;}}
-@media(max-width:640px){.glance-grid{grid-template-columns:1fr 1fr;}.feature-split{grid-template-columns:1fr;gap:2rem;}.section{padding:5rem 1.5rem;}.hero{padding:0 1.5rem 5rem;}.mission-item{grid-template-columns:1fr;gap:0.4rem;}.page-nav{padding:2rem 1.5rem;flex-direction:column;gap:1rem;}footer{flex-direction:column;gap:0.8rem;text-align:center;padding:1.8rem 1.5rem;}.sources-strip{padding:1.8rem 1.5rem;}}
-</style>
+<link rel="stylesheet" href="css/mercury.css">
 </head>
 <body>
 <canvas id="starfield"></canvas>
 <nav>
-  <a href="https://galactic.website/" class="nav-logo">GALACTIC</a>
+  <a href="index.html" class="nav-logo">GALACTIC</a>
   <div class="nav-links">
-    <a href="https://galactic.website/#planets" class="nav-link">Planets</a>
-    <a href="https://galactic.website/solar-system-guide.html" class="nav-link">Solar System Guide</a>
-    <a href="https://galactic.website/solar-system.html" class="nav-link">Interactive Model</a>
-    <a href="https://galactic.website/timeline.html" class="nav-link">Timeline</a>
-    <a href="https://galactic.website/" class="nav-link">&#8592; Home</a>
+    <a href="index.html#planets" class="nav-link">Planets</a>
+    <a href="solar-system-guide.html" class="nav-link">Solar System Guide</a>
+    <a href="solar-system.html" class="nav-link">Interactive Model</a>
+    <a href="timeline.html" class="nav-link">Timeline</a>
+    <a href="index.html" class="nav-link">&#8592; Home</a>
   </div>
 </nav>
 
@@ -356,7 +229,7 @@ footer{position:relative;z-index:1;padding:2.5rem 3rem;border-top:1px solid rgba
         <div class="mission-year">Nov 2026</div>
         <div>
           <div class="mission-name">BepiColombo — ESA / JAXA</div>
-          <p class="mission-desc">The most ambitious Mercury mission ever attempted, BepiColombo is a joint ESA and JAXA mission launched in October 2018. It completed the last of its nine planetary flybys in January 2025 and is now on its final approach, with orbit insertion confirmed for November 21, 2026 — about a year later than the original December 2025 target, after a 2024 thruster anomaly reduced the spacecraft's ion engine output. Once captured by Mercury's gravity, its two orbiters will separate: Japan's Mio will study the magnetic field and magnetosphere, while ESA's Mercury Planetary Orbiter maps the surface and probes the interior. Scientists hope the data will finally explain why Mercury's core is so disproportionately large.</p>
+          <p class="mission-desc">The most ambitious Mercury mission ever attempted, BepiColombo is a joint ESA and JAXA mission launched in October 2018. After completing the last of its nine planetary flybys in January 2025 — roughly a year later than its original December 2025 arrival target due to a 2024 thruster anomaly — BepiColombo executed Mercury orbit insertion on November 21, 2026, becoming only the second mission in history to orbit the innermost planet. An early burn interruption placed the stack into a slightly higher, safe 75-hour capture orbit, with ESA's Mercury Planetary Orbiter and JAXA's Mio remaining on schedule to separate in December 2026 ahead of routine science operations in April 2027. Scientists expect their dual-orbiter measurements to finally help explain why Mercury's core is so disproportionately large.</p>
         </div>
       </div>
     </div>
@@ -375,7 +248,7 @@ footer{position:relative;z-index:1;padding:2.5rem 3rem;border-top:1px solid rgba
     </div>
     <div class="context-strip reveal">
       <p>Every close look we get at Mercury challenges something we thought we understood about planetary science. Its unexpected magnetic field contradicts simple models of planetary cooling. Its polar ice sits on the most Sun-blasted planet in the solar system. Its giant core suggests a history of violence we're still piecing together. Mercury isn't just interesting as a destination — it's a key to understanding how all rocky worlds, including our own, came to be.</p>
-      <p>Explore the other worlds of our solar system, or launch the <a href="https://galactic.website/solar-system.html">interactive Solar System</a> to see Mercury's orbit in real time alongside all eight planets. For the full story of how we got here, visit the <a href="https://galactic.website/solar-system-guide.html">Solar System Guide</a>.</p>
+      <p>Explore the other worlds of our solar system, or launch the <a href="solar-system.html">interactive Solar System</a> to see Mercury's orbit in real time alongside all eight planets. For the full story of how we got here, visit the <a href="solar-system-guide.html">Solar System Guide</a>.</p>
     </div>
   </div>
 </section>
@@ -386,27 +259,16 @@ footer{position:relative;z-index:1;padding:2.5rem 3rem;border-top:1px solid rgba
 </div>
 
 <div class="page-nav">
-  <a href="https://galactic.website/#planets">&#8592; All Planets</a>
-  <a href="https://galactic.website/solar-system-guide.html">Solar System Guide &#8599;</a>
+  <a href="index.html#planets">&#8592; All Planets</a>
+  <a href="venus.html">Venus &#8594;</a>
+  <a href="solar-system-guide.html">Solar System Guide &#8599;</a>
 </div>
 
 <footer>
-  <a href="https://galactic.website/" class="footer-brand">GALACTIC</a>
+  <a href="index.html" class="footer-brand">GALACTIC</a>
   <p class="footer-copy">&copy; <span id="yr"></span> Galactic. All rights reserved.</p>
 </footer>
 
-<script>
-const canvas=document.getElementById('starfield'),ctx=canvas.getContext('2d');
-let stars=[];
-function resize(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
-function initStars(){stars=[];for(let i=0;i<280;i++)stars.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*1.3+0.15,speed:Math.random()*0.0008+0.0002,phase:Math.random()*Math.PI*2,a:Math.random()*0.5+0.15});}
-function drawStars(t){ctx.clearRect(0,0,canvas.width,canvas.height);stars.forEach(s=>{// Use a very slow sine — t is in seconds, so t*s.speed gives a cycle every few seconds
-const a=s.a*(0.55+0.45*Math.sin(t*s.speed+s.phase));ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(232,234,245,${a})`;ctx.fill();});requestAnimationFrame(drawStars);}
-window.addEventListener('resize',()=>{resize();initStars();});
-resize();initStars();requestAnimationFrame(drawStars);
-const io=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target);}});},{threshold:0.1});
-document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
-document.getElementById('yr').textContent=new Date().getFullYear();
-</script>
+<script type="module" src="js/mercury.js"></script>
 </body>
 </html>

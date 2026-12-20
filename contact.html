@@ -15,57 +15,38 @@
 <meta name="description" content="Found an error, have a question, or just want to talk about space? Get in touch with the Galactic team using the contact form.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://galactic.website/contact.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Contact Galactic — Get in Touch | Galactic">
+<meta property="og:description" content="Found an error, have a question, or just want to talk about space? Get in touch with the Galactic team using the contact form.">
+<meta property="og:url" content="https://galactic.website/contact.html">
+<meta property="og:site_name" content="Galactic">
+<meta property="og:image" content="https://galactic.website/hero-bg.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Contact Galactic — Get in Touch | Galactic">
+<meta name="twitter:description" content="Found an error, have a question, or just want to talk about space? Get in touch with the Galactic team using the contact form.">
+<meta name="twitter:image" content="https://galactic.website/hero-bg.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ContactPage",
+  "name": "Contact Galactic",
+  "url": "https://galactic.website/contact.html",
+  "description": "Found an error, have a question, or just want to talk about space? Get in touch with the Galactic team using the contact form.",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Galactic",
+    "url": "https://galactic.website/"
+  }
+}
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
-<style>
-  :root{--void:#02030a;--deep:#070b18;--star-white:#e8eaf5;--gold:#f0c040;--plasma:#4fc3f7;}
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--void);color:var(--star-white);font-family:'Space Mono',monospace;min-height:100vh;}
-  nav{display:flex;justify-content:space-between;align-items:center;padding:1.5rem 3rem;border-bottom:1px solid rgba(232,234,245,0.06);background:var(--deep);}
-  .nav-logo{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:0.3em;color:var(--gold);text-decoration:none;}
-  .nav-back{font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(232,234,245,0.5);text-decoration:none;transition:color 0.3s;}
-  .nav-back:hover{color:var(--plasma);}
-  .page{max-width:760px;margin:0 auto;padding:5rem 3rem 8rem;}
-  .page-label{font-size:0.6rem;letter-spacing:0.5em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem;display:flex;align-items:center;gap:1rem;}
-  .page-label::before{content:'';width:40px;height:1px;background:var(--gold);}
-  .page-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,8vw,5.5rem);letter-spacing:0.02em;line-height:0.9;margin-bottom:2rem;}
-  .page-intro{font-family:'Crimson Pro',serif;font-size:1.1rem;color:rgba(232,234,245,0.55);line-height:1.85;margin-bottom:3rem;padding-bottom:2rem;border-bottom:1px solid rgba(232,234,245,0.06);}
-
-  /* Form styles */
-  .contact-form{display:flex;flex-direction:column;gap:1.8rem;}
-  .form-group{display:flex;flex-direction:column;gap:0.5rem;}
-  .form-label{font-size:0.6rem;letter-spacing:0.3em;text-transform:uppercase;color:rgba(232,234,245,0.45);}
-  .form-input,
-  .form-textarea{background:rgba(7,11,24,0.8);border:1px solid rgba(232,234,245,0.08);color:var(--star-white);font-family:'Space Mono',monospace;font-size:0.75rem;padding:1rem 1.2rem;outline:none;transition:border-color 0.3s,background 0.3s;width:100%;resize:none;}
-  .form-input:focus,
-  .form-textarea:focus{border-color:rgba(79,195,247,0.4);background:rgba(13,21,37,0.9);}
-  .form-input::placeholder,
-  .form-textarea::placeholder{color:rgba(232,234,245,0.2);}
-  .form-textarea{min-height:160px;line-height:1.7;}
-  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
-
-  /* Submit button */
-  .form-submit{display:inline-flex;align-items:center;gap:0.8rem;background:none;border:1px solid rgba(79,195,247,0.4);color:var(--plasma);font-family:'Space Mono',monospace;font-size:0.65rem;letter-spacing:0.25em;text-transform:uppercase;padding:1rem 2rem;cursor:pointer;transition:background 0.3s,border-color 0.3s,color 0.3s;align-self:flex-start;}
-  .form-submit:hover{background:rgba(79,195,247,0.08);border-color:var(--plasma);}
-  .form-submit:disabled{opacity:0.5;cursor:not-allowed;}
-  .submit-arrow{transition:transform 0.3s;}
-  .form-submit:hover .submit-arrow{transform:translateX(4px);}
-
-  /* Status messages */
-  .form-status{display:none;font-family:'Crimson Pro',serif;font-size:1rem;line-height:1.7;padding:1.2rem 1.5rem;border-left:3px solid var(--plasma);}
-  .form-status.success{display:block;color:rgba(232,234,245,0.75);background:rgba(79,195,247,0.05);}
-  .form-status.error{display:block;color:rgba(232,234,245,0.75);background:rgba(240,192,64,0.05);border-left-color:var(--gold);}
-
-  footer{padding:2rem 3rem;border-top:1px solid rgba(232,234,245,0.06);display:flex;justify-content:space-between;align-items:center;background:var(--deep);}
-  .footer-brand{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:0.3em;color:var(--gold);opacity:0.4;text-decoration:none;}
-  .footer-copy{font-size:0.55rem;letter-spacing:0.2em;color:rgba(232,234,245,0.2);text-transform:uppercase;}
-  @media(max-width:600px){nav{padding:1rem 1.5rem;}.page{padding:3rem 1.5rem 6rem;}.form-row{grid-template-columns:1fr;}footer{flex-direction:column;gap:0.8rem;text-align:center;padding:1.5rem;}}
-</style>
+<link rel="stylesheet" href="css/contact.css">
 </head>
 <body>
 
 <nav>
-  <a href="https://galactic.website/" class="nav-logo">GALACTIC</a>
-  <a href="https://galactic.website/" class="nav-back">&#8592; Back to Galactic</a>
+  <a href="index.html" class="nav-logo">GALACTIC</a>
+  <a href="index.html" class="nav-back">&#8592; Back to Galactic</a>
 </nav>
 
 <div class="page">
@@ -106,50 +87,10 @@
 </div>
 
 <footer>
-  <a href="https://galactic.website/" class="footer-brand">GALACTIC</a>
-  <p class="footer-copy">&copy; <script>document.write(new Date().getFullYear())</script> COSMOS. All rights reserved.</p>
+  <a href="index.html" class="footer-brand">GALACTIC</a>
+  <p class="footer-copy">&copy; <span id="yr"></span> Galactic. All rights reserved.</p>
 </footer>
 
-<script>
-  document.getElementById('contactForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-
-    const btn = document.getElementById('submitBtn');
-    const status = document.getElementById('formStatus');
-    const name = document.getElementById('name').value.trim();
-    const email = document.getElementById('email').value.trim();
-    const subject = document.getElementById('subject').value.trim();
-    const message = document.getElementById('message').value.trim();
-
-    btn.disabled = true;
-    btn.textContent = 'Sending...';
-    status.className = 'form-status';
-
-    // Use Formspree to handle the email submission
-    fetch('https://formspree.io/f/mjgjnekb', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({ name, email, subject, message, _replyto: email })
-    })
-    .then(res => {
-      if (res.ok) {
-        status.className = 'form-status success';
-        status.textContent = 'Message received — thank you, ' + name + '. Daksh will be in touch soon. Happy exploring!';
-        document.getElementById('contactForm').reset();
-      } else {
-        throw new Error('Server error');
-      }
-    })
-    .catch(() => {
-      status.className = 'form-status error';
-      status.innerHTML = 'Something went wrong sending your message. You can reach Daksh directly at <a href="mailto:daksh110207@gmail.com" style="color:var(--plasma)">daksh110207@gmail.com</a>.';
-    })
-    .finally(() => {
-      btn.disabled = false;
-      btn.innerHTML = 'Send Message <span class="submit-arrow">&#8594;</span>';
-    });
-  });
-</script>
-
+<script type="module" src="js/contact.js"></script>
 </body>
 </html>
