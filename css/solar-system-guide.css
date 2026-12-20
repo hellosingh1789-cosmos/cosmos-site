@@ -61,8 +61,9 @@ footer a{color:inherit}
 }
 @media(max-width:520px){.navlinks a:nth-child(2){display:none}.hero{min-height:80vh}.toc-inner{padding:1rem}.toc-label{width:100%}}
 
-.oort-figure{overflow:hidden;background:#02030a;border:1px solid rgba(79,195,247,.16)}
-.oort-figure img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.oort-figure{height:auto;aspect-ratio:16/9;overflow:hidden;background:#012d4a;border:1px solid rgba(79,195,247,.16)}
+.oort-figure::after{display:none}
+.oort-figure img{display:block;width:100%;height:100%;object-fit:contain;object-position:center}
 .oort-caption{margin-top:1rem;color:rgba(232,234,245,.48);font:300 1rem/1.45 'Crimson Pro'}
 .oort-caption strong{color:var(--gold);font-weight:400}
 .oort-caption a{color:var(--plasma);text-decoration:none}
