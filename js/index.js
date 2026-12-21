@@ -340,7 +340,7 @@ const TITANS=[
 ];
 
 // Pages with dedicated URLs instead of modals
-const PLANET_PAGES = { 'Mercury': 'mercury.html', 'Venus': 'venus.html', 'Earth': 'earth.html', 'Mars': 'mars.html', 'Jupiter': 'jupiter.html' };
+const PLANET_PAGES = { 'Mercury': 'mercury.html', 'Venus': 'venus.html', 'Earth': 'earth.html', 'Mars': 'mars.html', 'Jupiter': 'jupiter.html', 'Saturn': 'saturn.html' };
 
 function buildCard(item,category){
   const d=document.createElement('div');
