@@ -75,28 +75,28 @@ nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;justify-content
 .context-strip a{color:var(--plasma);text-decoration:none;border-bottom:1px solid rgba(79,195,247,0.35);transition:color 0.3s ease,border-color 0.3s ease;}
 .context-strip a:hover{color:var(--star-white);border-color:var(--star-white);}
 .context-strip p:last-child{margin-bottom:0;}
-/* Orbital diagram — Jupiter vs Saturn orbit comparison (true 1.84:1 radius & 2.48:1 period ratio) */
-.orbit-diagram{--od-size:480px;--od-sun:28px;--od-jupiter-orbit:236px;--od-saturn-orbit:436px;--od-jupiter-dot:22px;--od-saturn-dot:19px;position:relative;width:var(--od-size);height:var(--od-size);margin:3.5rem auto 2.5rem;}
-.orbit-sun{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:var(--od-sun);height:var(--od-sun);border-radius:50%;background:radial-gradient(circle at 38% 32%,#fbe192,var(--gold) 55%,#a9791f 100%);box-shadow:0 0 28px rgba(240,192,64,0.34),0 0 8px rgba(240,192,64,0.5);z-index:2;}
+/* Orbital diagram — Earth vs Saturn orbit comparison (true 9.58:1 radius & 29.45:1 period ratio) */
+.orbit-diagram{--od-size:480px;--od-sun:18px;--od-earth-orbit:46px;--od-saturn-orbit:436px;--od-earth-dot:8px;--od-saturn-dot:19px;position:relative;width:var(--od-size);height:var(--od-size);margin:3.5rem auto 2.5rem;}
+.orbit-sun{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:var(--od-sun);height:var(--od-sun);border-radius:50%;background:radial-gradient(circle at 38% 32%,#fbe192,var(--gold) 55%,#a9791f 100%);box-shadow:0 0 24px rgba(240,192,64,0.34),0 0 8px rgba(240,192,64,0.5);z-index:2;}
 .orbit-path{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(232,234,245,0.14);z-index:1;}
-.orbit-path-jupiter{width:var(--od-jupiter-orbit);height:var(--od-jupiter-orbit);border-color:rgba(212,154,106,0.2);}
+.orbit-path-earth{width:var(--od-earth-orbit);height:var(--od-earth-orbit);border-color:rgba(79,195,247,0.32);}
 .orbit-path-saturn{width:var(--od-saturn-orbit);height:var(--od-saturn-orbit);border-color:rgba(228,209,145,0.28);}
 .orbit-pivot{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;animation:od-spin linear infinite;z-index:3;}
-.orbit-pivot-jupiter{width:var(--od-jupiter-orbit);height:var(--od-jupiter-orbit);animation-duration:14s;}
-.orbit-pivot-saturn{width:var(--od-saturn-orbit);height:var(--od-saturn-orbit);animation-duration:34.76s;}
+.orbit-pivot-earth{width:var(--od-earth-orbit);height:var(--od-earth-orbit);animation-duration:1.6s;}
+.orbit-pivot-saturn{width:var(--od-saturn-orbit);height:var(--od-saturn-orbit);animation-duration:47.12s;}
 .orbit-dot{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);border-radius:50%;display:block;}
-.orbit-dot-jupiter{width:var(--od-jupiter-dot);height:var(--od-jupiter-dot);background:linear-gradient(180deg,#a88264 0%,#d9b796 22%,#b86d42 40%,#e6caa9 56%,#c88b3a 74%,#8c6244 100%);box-shadow:inset -2px -3px 5px rgba(0,0,0,0.55),0 0 8px rgba(212,154,106,0.3);}
+.orbit-dot-earth{width:var(--od-earth-dot);height:var(--od-earth-dot);background:radial-gradient(circle at 35% 30%,#8fd0ff,#2f7fc0 55%,#123252 100%);box-shadow:inset -1px -1.5px 2px rgba(0,0,0,0.5),0 0 7px rgba(79,195,247,0.55);}
 .orbit-dot-saturn{width:var(--od-saturn-dot);height:var(--od-saturn-dot);background:radial-gradient(circle at 35% 30%,#fff3c8,#e4d191 55%,#8f7740 100%);box-shadow:inset -2px -3px 4px rgba(0,0,0,0.5),0 0 10px rgba(228,209,145,0.35);}
 .orbit-dot-saturn::after{content:'';position:absolute;top:50%;left:50%;width:215%;height:58%;border-radius:50%;border:3px solid rgba(228,209,145,0.68);transform:translate(-50%,-50%) rotate(-18deg);pointer-events:none;box-shadow:0 0 4px rgba(228,209,145,0.2);}
 @keyframes od-spin{from{transform:translate(-50%,-50%) rotate(0deg);}to{transform:translate(-50%,-50%) rotate(360deg);}}
 .orbit-legend{display:flex;gap:2.4rem;justify-content:center;flex-wrap:wrap;margin:0 auto 3rem;}
 .orbit-legend-item{display:flex;align-items:center;gap:0.65rem;font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(232,234,245,0.5);}
 .legend-dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0;}
-.legend-dot-jupiter{background:linear-gradient(180deg,#a88264 0%,#d9b796 28%,#c88b3a 60%,#8c6244 100%);}
+.legend-dot-earth{background:radial-gradient(circle at 35% 30%,#8fd0ff,#2f6fb0 60%,#123252 100%);}
 .legend-dot-saturn{background:radial-gradient(circle at 35% 30%,#fff3c8,#e4d191 60%,#8f7740 100%);}
-@media(prefers-reduced-motion:reduce){.orbit-pivot-jupiter,.orbit-pivot-saturn{animation:none;}}
-@media(max-width:900px){.orbit-diagram{--od-size:380px;--od-sun:24px;--od-jupiter-orbit:186px;--od-saturn-orbit:344px;--od-jupiter-dot:19px;--od-saturn-dot:16px;}}
-@media(max-width:640px){.orbit-diagram{--od-size:270px;--od-sun:18px;--od-jupiter-orbit:132px;--od-saturn-orbit:244px;--od-jupiter-dot:15px;--od-saturn-dot:13px;margin:2.5rem auto 2rem;}.orbit-legend{gap:1.6rem;margin-bottom:2.5rem;}}
+@media(prefers-reduced-motion:reduce){.orbit-pivot-earth,.orbit-pivot-saturn{animation:none;}}
+@media(max-width:900px){.orbit-diagram{--od-size:380px;--od-sun:16px;--od-earth-orbit:36px;--od-saturn-orbit:344px;--od-earth-dot:7px;--od-saturn-dot:16px;}}
+@media(max-width:640px){.orbit-diagram{--od-size:270px;--od-sun:12px;--od-earth-orbit:26px;--od-saturn-orbit:244px;--od-earth-dot:6px;--od-saturn-dot:13px;margin:2.5rem auto 2rem;}.orbit-legend{gap:1.6rem;margin-bottom:2.5rem;}}
 .sources-strip{padding:2.2rem 3rem;border-top:1px solid rgba(232,234,245,0.06);position:relative;z-index:1;}
 .sources-title{font-size:0.52rem;letter-spacing:0.25em;text-transform:uppercase;color:rgba(232,234,245,0.32);margin-bottom:0.6rem;}
 .sources-text{font-family:'Space Mono',monospace;font-size:0.68rem;letter-spacing:0.02em;color:rgba(232,234,245,0.4);line-height:1.9;}
