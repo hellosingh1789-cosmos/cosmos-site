@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="shortcut icon" type="image/x-icon" href="/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-TMF24Q79ZL"></script>
 <script>
@@ -9,8 +17,6 @@
   gtag('js', new Date());
   gtag('config', 'G-TMF24Q79ZL');
 </script>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Interactive Solar System — 8 Planets Live | Galactic</title>
   <meta name="description" content="Explore a live, interactive Solar System simulator. Watch all 8 planets orbit the Sun and click any world for facts, stats, and comparisons.">
   <meta name="robots" content="index, follow">
@@ -57,64 +63,77 @@
 </script>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/solar-system.css">
-<link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png?v=2">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=2">
-<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=2">
-<link rel="shortcut icon" href="favicon.ico?v=2">
-<link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
 </head>
 <body>
 
-  <!-- Hidden SEO H1 — page is a canvas application with no visible heading -->
-  <h1 class="visually-hidden">Interactive Solar System — Explore the 8 Planets of Our Solar System</h1>
+  <!-- Hidden SEO H1 — page is a 3D canvas application -->
+  <h1 class="visually-hidden">Interactive Solar System — 3D View of Our Sun and Deep-Space Sky</h1>
 
-  <!-- Background starfield -->
-  <canvas id="starfield"></canvas>
+  <!-- Isolated WebGL Mount Container -->
+  <div id="solar-stage" aria-label="Interactive 3D Solar System viewport"></div>
 
-  <!-- Header -->
+  <!-- WebGL Fallback (shown only if WebGL is unavailable) -->
+  <div id="webgl-fallback" class="webgl-fallback" hidden>
+    <div class="fallback-card">
+      <p class="fallback-kicker">3D Graphics Unavailable</p>
+      <h2>WebGL Could Not Start</h2>
+      <p>Your browser or device has hardware acceleration turned off or does not support WebGL. Try enabling hardware acceleration or opening this page in a modern browser.</p>
+      <a href="solar-system-guide.html" class="nav-btn fallback-cta">Read the Solar System Guide &#8599;</a>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header -->
   <header>
     <a href="index.html" class="logo">GALACTIC</a>
-    <div style="display:flex;align-items:center;gap:1.5rem;">
-      <span class="header-hint">Click any planet to explore</span>
-      <a href="solar-system-guide.html" class="back-btn" style="font-size:0.55rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(232,234,245,0.45);text-decoration:none;border:1px solid rgba(232,234,245,0.12);padding:0.45rem 1rem;transition:color 0.3s,border-color 0.3s;pointer-events:all;white-space:nowrap;">Solar System Guide &#8599;</a>
-      <a href="index.html" class="back-btn" style="font-size:0.55rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(232,234,245,0.45);text-decoration:none;border:1px solid rgba(232,234,245,0.12);padding:0.45rem 1rem;transition:color 0.3s,border-color 0.3s;pointer-events:all;white-space:nowrap;">&#8592; Back to Galactic</a>
+    <div class="header-actions">
+      <span class="header-hint">Drag to orbit &middot; Scroll to zoom</span>
+      <a href="solar-system-guide.html" class="nav-btn">Solar System Guide &#8599;</a>
+      <a href="index.html" class="nav-btn">&#8592; Back to Galactic</a>
     </div>
   </header>
 
-  <!-- Solar system canvas -->
-  <canvas id="solar-canvas"></canvas>
+  <!-- Subtle Collapsible Bottom Control Dock -->
+  <div class="hud-dock-wrap" id="hud-dock-wrap">
+    <button
+      type="button"
+      class="dock-toggle"
+      id="dock-toggle"
+      aria-expanded="true"
+      aria-controls="hud-dock"
+      title="Hide or show controls (H)"
+    >
+      <span class="toggle-caret" id="toggle-caret" aria-hidden="true">&#9662;</span>
+      <span id="toggle-label">Hide Controls</span>
+    </button>
 
-  <!-- Hover label -->
-  <div id="planet-label"></div>
-
-  <!-- Info Panel -->
-  <aside id="info-panel" role="complementary" aria-label="Planet information">
-    <div class="panel-header">
-      <span class="panel-tag" id="panel-tag">Solar System</span>
-      <button class="panel-close" id="panel-close" aria-label="Close panel">&#x2715;</button>
-    </div>
-    <div class="panel-body">
-      <div class="panel-planet-vis">
-        <div class="panel-planet-sphere" id="panel-sphere"></div>
+    <div class="hud-dock" id="hud-dock" role="toolbar" aria-label="Solar System camera and motion controls">
+      <div class="dock-stage">
+        <span class="stage-name">THE SUN</span>
+        <span class="stage-meta">G2V STAR &middot; DEEP SKY</span>
       </div>
-      <div class="panel-name"  id="panel-name"></div>
-      <div class="panel-type"  id="panel-type"></div>
-      <ul  class="panel-bullets" id="panel-bullets"></ul>
-      <div class="panel-desc"  id="panel-desc"></div>
-      <div class="panel-stats" id="panel-stats"></div>
-    </div>
-  </aside>
 
-  <!-- Speed Control -->
-  <div id="speed-control">
-    <span class="speed-label">Orbit Speed</span>
-    <input type="range" id="speed-slider" min="0.1" max="5" step="0.1" value="1">
-    <span class="speed-val" id="speed-val">1.0x</span>
-    <button class="pause-btn" id="pause-btn">PAUSE</button>
+      <span class="dock-divider" aria-hidden="true"></span>
+
+      <button type="button" class="dock-btn" id="reset-btn" title="Reset camera to default overview (R)">
+        <span class="btn-icon" aria-hidden="true">&#8634;</span>
+        <span>Reset View</span>
+      </button>
+
+      <button type="button" class="dock-btn" id="pause-btn" aria-pressed="false" title="Pause or resume motion (Space)">
+        <span class="btn-icon" id="pause-icon" aria-hidden="true">&#10074;&#10074;</span>
+        <span id="pause-label">Pause</span>
+      </button>
+    </div>
   </div>
 
-  
-<script type="module" src="js/solar-system.js"></script>
+  <script type="module" src="js/solar-system.js"></script>
 </body>
 </html>

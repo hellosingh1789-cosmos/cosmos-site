@@ -1,991 +1,971 @@
-/* ═══════════════════════════════════════════════════════════
-       Galactic — Solar System  |  script
-       ═══════════════════════════════════════════════════════════ */
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-    // ─── Planet Data ─────────────────────────────────────────────
-    const PLANETS = [
-      {
-        name: "Mercury", img: "https://images-assets.nasa.gov/image/PIA15160/PIA15160~thumb.jpg", type: "Terrestrial Planet",
-        color: "#b5b5b0", glowColor: "#b5b5b0",
-        radius: 5, orbitRadius: 103, speed: 0.048,
-        desc: "<p>The swiftest world — scorched by day, frozen by night. Its 88-day year is the shortest in the solar system.</p>",
-        stats: [{ val:"88 days",label:"Orbit Period"},{val:"4,879 km",label:"Diameter"},{val:"0",label:"Moons"},{val:"430°C",label:"Max Temp"}],
-      },
-      {
-        name: "Venus", img: "https://images-assets.nasa.gov/image/PIA00104/PIA00104~thumb.jpg", type: "Terrestrial Planet",
-        color: "#e8cda0", glowColor: "#e8cda0",
-        radius: 8, orbitRadius: 134, speed: 0.035,
-        desc: "<p>A hellish world shrouded in thick sulfuric acid clouds. The hottest planet despite not being closest to the Sun.</p>",
-        stats: [{ val:"225 days",label:"Orbit Period"},{val:"12,104 km",label:"Diameter"},{val:"0",label:"Moons"},{val:"465°C",label:"Avg Temp"}],
-      },
-      {
-        name: "Earth", img: "https://images-assets.nasa.gov/image/as17-148-22727/as17-148-22727~thumb.jpg", type: "Terrestrial Planet",
-        color: "#4f9be8", glowColor: "#4f9be8",
-        radius: 8.5, orbitRadius: 153, speed: 0.029,
-        desc: "<p>Our pale blue dot — the only known world harboring life. A thin atmospheric shell stands between us and the void.</p>",
-        stats: [{ val:"365 days",label:"Orbit Period"},{val:"12,742 km",label:"Diameter"},{val:"1",label:"Moons"},{val:"15°C",label:"Avg Temp"}],
-      },
-      {
-        name: "Mars", img: "https://images-assets.nasa.gov/image/PIA02653/PIA02653~thumb.jpg", type: "Terrestrial Planet",
-        color: "#c1440e", glowColor: "#c1440e",
-        radius: 6, orbitRadius: 183, speed: 0.024,
-        desc: "<p>The Red Planet — a cold desert world with the solar system's tallest volcano and a canyon that dwarfs the Grand Canyon.</p>",
-        stats: [{ val:"687 days",label:"Orbit Period"},{val:"6,779 km",label:"Diameter"},{val:"2",label:"Moons"},{val:"-60°C",label:"Avg Temp"}],
-      },
-      {
-        name: "Jupiter", img: "https://images-assets.nasa.gov/image/PIA21775/PIA21775~thumb.jpg", type: "Gas Giant",
-        color: "#c88b3a", glowColor: "#c88b3a",
-        radius: 26, orbitRadius: 306, speed: 0.013,
-        desc: "<p>King of the planets. Its Great Red Spot — a storm larger than Earth — has raged for over 350 years.</p>",
-        stats: [{ val:"11.9 yrs",label:"Orbit Period"},{val:"139,820 km",label:"Diameter"},{val:"115",label:"Moons"},{val:"-110°C",label:"Cloud Temp"}],
-      },
-      {
-        name: "Saturn", img: "https://images-assets.nasa.gov/image/PIA17172/PIA17172~thumb.jpg", type: "Gas Giant",
-        color: "#e4d191", glowColor: "#e4d191",
-        radius: 22, orbitRadius: 396, speed: 0.0096, hasRings: true,
-        desc: "<p>The jewel of the solar system. Saturn's iconic rings are made of ice and rock, stretching 282,000 km but only metres thick.</p>",
-        stats: [{ val:"29.5 yrs",label:"Orbit Period"},{val:"116,460 km",label:"Diameter"},{val:"293",label:"Moons"},{val:"-140°C",label:"Cloud Temp"}],
-      },
-      {
-        name: "Uranus", img: "https://images-assets.nasa.gov/image/PIA18182/PIA18182~thumb.jpg", type: "Ice Giant",
-        color: "#7de8e8", glowColor: "#7de8e8",
-        radius: 14, orbitRadius: 530, speed: 0.0068,
-        desc: "<p>The tilted giant — Uranus rotates on its side at 98°, essentially rolling around the Sun like a bowling ball.</p>",
-        stats: [{ val:"84 yrs",label:"Orbit Period"},{val:"50,724 km",label:"Diameter"},{val:"29",label:"Moons"},{val:"-195°C",label:"Avg Temp"}],
-      },
-      {
-        name: "Neptune", img: "https://images-assets.nasa.gov/image/PIA01492/PIA01492~thumb.jpg", type: "Ice Giant",
-        color: "#3f54ba", glowColor: "#4f64ca",
-        radius: 13, orbitRadius: 640, speed: 0.0054,
-        desc: "<p>The windiest world — Neptune's storms reach 2,100 km/h. Its moon Triton orbits backwards and is slowly spiraling inward.</p>",
-        stats: [{ val:"165 yrs",label:"Orbit Period"},{val:"49,244 km",label:"Diameter"},{val:"16",label:"Moons"},{val:"-200°C",label:"Avg Temp"}],
-      },
-    ];
+// ─── Stage 1 Configuration ───────────────────────────────────
+const SUN_RADIUS = 4.2;
+const DEFAULT_CAM_POS = new THREE.Vector3(0, 17, 46);
+const DEFAULT_TARGET = new THREE.Vector3(0, 0, 0);
+const MIN_ZOOM_DIST = 9.8;
+const MAX_ZOOM_DIST = 185;
+const MILKY_WAY_TILT_X = THREE.MathUtils.degToRad(34);
+const MILKY_WAY_TILT_Z = THREE.MathUtils.degToRad(-18);
 
-    // ─── State ────────────────────────────────────────────────────
-    let angles    = PLANETS.map((_, i) => (i / PLANETS.length) * Math.PI * 2);
-    const TRAIL_LEN = 22; // trimmed for perf
-    const trails  = PLANETS.map(() => []);
-    let paused    = false, speedMult = 1;
-    let selectedPlanet = null, hoveredPlanet = null;
-    let cx = 0, cy = 0;
+// Pre-allocated helpers to avoid per-frame allocations
+const _tempTarget = new THREE.Vector3();
+const _tempVec = new THREE.Vector3();
+const _tempColor = new THREE.Color();
+const _tempQuat = new THREE.Quaternion();
+const _tempEuler = new THREE.Euler(MILKY_WAY_TILT_X, 0, MILKY_WAY_TILT_Z, 'XYZ');
 
-    // Cached per-frame values — recalculated once per frame, not inside every draw call
-    let cachedScale = 1;
-    let cachedPositions = PLANETS.map(() => ({ x: 0, y: 0, r: 0 }));
+// Shared 3D simplex-free smooth value noise + FBM (fast & crisp across GPUs)
+const GLSL_NOISE = /* glsl */ `
+  float hash31(vec3 p) {
+    p = fract(p * 0.1031);
+    p += dot(p, p.yzx + 33.33);
+    return fract((p.x + p.y) * p.z);
+  }
 
-    // ── Intro state ──────────────────────────────────────────────
-    let introComplete = false;
-    const planetAlpha = PLANETS.map(() => 0);
-    let introProgress = 0;
-    let sunIntroAlpha = 0;
+  float noise3(vec3 x) {
+    vec3 i = floor(x);
+    vec3 f = fract(x);
+    f = f * f * (3.0 - 2.0 * f);
 
-    // Touch drag state
-    let touchDrag     = false;
-    let touchStartX   = 0, touchStartY = 0;
-    let viewOffX      = 0, viewOffY    = 0;   // current view offset
-    let dragOffX      = 0, dragOffY    = 0;   // in-progress drag delta
-    const MAX_DRAG    = 80;                    // clamp so planets stay mostly centred
+    float n000 = hash31(i + vec3(0.0, 0.0, 0.0));
+    float n100 = hash31(i + vec3(1.0, 0.0, 0.0));
+    float n010 = hash31(i + vec3(0.0, 1.0, 0.0));
+    float n110 = hash31(i + vec3(1.0, 1.0, 0.0));
+    float n001 = hash31(i + vec3(0.0, 0.0, 1.0));
+    float n101 = hash31(i + vec3(1.0, 0.0, 1.0));
+    float n011 = hash31(i + vec3(0.0, 1.0, 1.0));
+    float n111 = hash31(i + vec3(1.0, 1.0, 1.0));
 
-    // ─── Canvas Setup ─────────────────────────────────────────────
-    const canvas = document.getElementById('solar-canvas');
-    const ctx    = canvas.getContext('2d'); // transparent canvas so starfield shows through
-    const DPR    = Math.min(window.devicePixelRatio || 1, 2);  // cap at 2× — no need for 3×
+    float nx00 = mix(n000, n100, f.x);
+    float nx10 = mix(n010, n110, f.x);
+    float nx01 = mix(n001, n101, f.x);
+    float nx11 = mix(n011, n111, f.x);
+    float nxy0 = mix(nx00, nx10, f.y);
+    float nxy1 = mix(nx01, nx11, f.y);
+    return mix(nxy0, nxy1, f.z);
+  }
 
-    function resize() {
-      const W = window.innerWidth, H = window.innerHeight;
-      canvas.width  = W * DPR;
-      canvas.height = H * DPR;
-      canvas.style.width  = W + 'px';
-      canvas.style.height = H + 'px';
-      ctx.scale(DPR, DPR);          // scale once after resize
-      cx = W / 2;
-      cy = H / 2;
-      // Recompute scale cache immediately so next frame is correct
-      cachedScale = computeOrbitScale();
+  float fbm3(vec3 p) {
+    float v = 0.0;
+    float a = 0.5;
+    for (int i = 0; i < 4; i++) {
+      v += a * noise3(p);
+      p = p * 2.04 + vec3(17.1, 31.7, 11.3);
+      a *= 0.5;
     }
+    return v;
+  }
+`;
 
-    let resizeTimer;
-    window.addEventListener('resize', () => {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(resize, 120); // debounce — avoids thrashing during resize drag
-    });
-    resize();
+// Deterministic PRNG so the starfield looks balanced on every load
+function createRng(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state * 1664525 + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+}
 
-    // ─── Starfield (rich, layered) ─────────────────────────────────
-    const sfCanvas = document.getElementById('starfield');
-    const sfCtx    = sfCanvas.getContext('2d');
-    let stars = [];
+// Detect software WebGL strictly from renderer string (never UA)
+function detectSoftwareGl() {
+  const probeCanvas = document.createElement('canvas');
+  const gl = probeCanvas.getContext('webgl2') || probeCanvas.getContext('webgl');
+  if (!gl) return { supported: false, isSoftwareGl: true };
+  let gpu = '';
+  try {
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
+    gpu = String(gl.getParameter(param) || '');
+  } catch {
+    gpu = '';
+  }
+  gl.getExtension('WEBGL_lose_context')?.loseContext();
+  const isSoftwareGl = /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+  return { supported: true, isSoftwareGl };
+}
 
-    // ─── Nebula state (animated) ──────────────────────────────────
-    const NEBULAS = [
-      { x: 0.15, y: 0.20, r: 0.26, col: '60,40,130',  speed: 0.00018, phase: 0.0  },
-      { x: 0.82, y: 0.75, r: 0.20, col: '20,65,110',  speed: 0.00022, phase: 1.8  },
-      { x: 0.60, y: 0.12, r: 0.16, col: '90,20,90',   speed: 0.00015, phase: 3.4  },
-      { x: 0.35, y: 0.82, r: 0.18, col: '15,50,90',   speed: 0.00019, phase: 0.9  },
-      { x: 0.88, y: 0.28, r: 0.13, col: '70,30,100',  speed: 0.00025, phase: 2.2  },
-    ];
+// Procedural smooth radial glow sprite (zero banding, zero external PNGs)
+function createCoronaTexture({ size = 256, withRays = false } = {}) {
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const half = size / 2;
 
-    // ─── Milky Way image ──────────────────────────────────────────
-    const mwImage = new Image();
-    mwImage.src = 'milkyway.jpg';
+  ctx.clearRect(0, 0, size, size);
 
-    // ─── Comet pool ───────────────────────────────────────────────
-    const MAX_COMETS = 3;
-    let comets = [];
-    let nextCometIn = 3 + Math.random() * 5; // seconds until first comet
+  const grad = ctx.createRadialGradient(half, half, 0, half, half, half);
+  grad.addColorStop(0.0, 'rgba(255, 252, 238, 0.95)');
+  grad.addColorStop(0.16, 'rgba(255, 232, 168, 0.65)');
+  grad.addColorStop(0.36, 'rgba(248, 186, 84, 0.24)');
+  grad.addColorStop(0.62, 'rgba(230, 132, 48, 0.06)');
+  grad.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
 
-    function spawnComet() {
-      const W = sfCanvas.width, H = sfCanvas.height;
-      // Always enter from an edge, aimed to cross the full screen diagonally
-      const edge = Math.floor(Math.random() * 4);
-      let x, y, angle;
-      if (edge === 0) {
-        // Top edge → aim toward bottom half
-        x = Math.random() * W;
-        y = -20;
-        angle = (Math.PI * 0.25) + Math.random() * (Math.PI * 0.5);
-      } else if (edge === 1) {
-        // Right edge → aim toward left half
-        x = W + 20;
-        y = Math.random() * H;
-        angle = Math.PI * 0.75 + Math.random() * (Math.PI * 0.5);
-      } else if (edge === 2) {
-        // Bottom edge → aim toward top half
-        x = Math.random() * W;
-        y = H + 20;
-        angle = Math.PI * 1.25 + Math.random() * (Math.PI * 0.5);
-      } else {
-        // Left edge → aim toward right half
-        x = -20;
-        y = Math.random() * H;
-        angle = -Math.PI * 0.25 + Math.random() * (Math.PI * 0.5);
-      }
-      const speed = 7.5 + Math.random() * 5.0;
-      comets.push({
-        x, y,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        len:  110 + Math.random() * 140,
-        r:    1.2 + Math.random() * 1.0,
-        life: 0.0,
-      });
-    }
-
-    function initStars() {
-      sfCanvas.width  = window.innerWidth;
-      sfCanvas.height = window.innerHeight;
-      stars = [];
-      // 4 layers: dust (tiny/dim), distant, mid, foreground bright
-      const counts = [280, 180, 90, 30]; // dust, distant, mid, bright
-      counts.forEach((count, layer) => {
-        for (let i = 0; i < count; i++) {
-          // Colour variety: 12% tinted, rest cool white
-          const tintRoll = Math.random();
-          const tint = tintRoll < 0.05 ? [180, 210, 255]   // blue-white (hot stars)
-                     : tintRoll < 0.09 ? [255, 220, 170]   // warm amber (cool stars)
-                     : tintRoll < 0.11 ? [200, 255, 200]   // pale green (rare)
-                     :                   [230, 232, 248];  // neutral white
-
-          stars.push({
-            x:     Math.random() * sfCanvas.width,
-            y:     Math.random() * sfCanvas.height,
-            r:     layer === 0 ? Math.random() * 0.45 + 0.1   // dust
-                 : layer === 1 ? Math.random() * 0.65 + 0.35  // distant
-                 : layer === 2 ? Math.random() * 0.9  + 0.6   // mid
-                 :               Math.random() * 1.2  + 1.1,  // bright
-            baseA: layer === 0 ? Math.random() * 0.3  + 0.08
-                 : layer === 1 ? Math.random() * 0.38 + 0.22
-                 : layer === 2 ? Math.random() * 0.45 + 0.3
-                 :               Math.random() * 0.35 + 0.6,
-            // Brighter stars twinkle faster and more
-            twinkleSpeed: layer >= 2 ? Math.random() * 0.0035 + 0.001
-                                     : Math.random() * 0.0015 + 0.0003,
-            twinkleAmp:   layer >= 2 ? Math.random() * 0.45 + 0.2
-                                     : Math.random() * 0.18 + 0.05,
-            phase: Math.random() * Math.PI * 2,
-            layer,
-            tint,
-          });
-        }
-      });
-    }
-
-    function drawBackground(t) {
-      // Richer base gradient: deep blue-black core with a subtle purple edge
-      const bg = sfCtx.createRadialGradient(
-        sfCanvas.width*0.48, sfCanvas.height*0.52, 0,
-        sfCanvas.width*0.5,  sfCanvas.height*0.5,  sfCanvas.width * 0.9
-      );
-      bg.addColorStop(0,    '#07091a');
-      bg.addColorStop(0.3,  '#050710');
-      bg.addColorStop(0.65, '#03040c');
-      bg.addColorStop(0.88, '#020308');
-      bg.addColorStop(1,    '#010105');
-      sfCtx.fillStyle = bg;
-      sfCtx.fillRect(0, 0, sfCanvas.width, sfCanvas.height);
-
-      // ── Milky Way image ──────────────────────────────────────
-      if (mwImage && mwImage.complete && mwImage.naturalWidth > 0) {
-        const W = sfCanvas.width, H = sfCanvas.height;
-        // Slow gentle drift
-        const driftX = Math.sin(t * 0.004) * W * 0.012;
-        const driftY = Math.cos(t * 0.003) * H * 0.008;
-        // Draw image stretched across full canvas, slightly oversized to allow drift
-        const imgW = W * 1.08, imgH = H * 1.08;
-        const imgX = (W - imgW) / 2 + driftX;
-        const imgY = (H - imgH) / 2 + driftY;
-        sfCtx.globalAlpha = 0.28;
-        sfCtx.drawImage(mwImage, imgX, imgY, imgW, imgH);
-        sfCtx.globalAlpha = 1;
-      }
-
-      // Animated nebula clouds — each one slowly pulses and drifts
-      NEBULAS.forEach(n => {
-        const pulse = 0.65 + 0.35 * Math.sin(t * n.speed * 1000 + n.phase);
-        const dx = Math.sin(t * n.speed * 600 + n.phase) * sfCanvas.width  * 0.014;
-        const dy = Math.cos(t * n.speed * 500 + n.phase) * sfCanvas.height * 0.012;
-        const nx = n.x * sfCanvas.width  + dx;
-        const ny = n.y * sfCanvas.height + dy;
-        const nr = n.r * sfCanvas.width;
-        const ng = sfCtx.createRadialGradient(nx, ny, nr * 0.1, nx, ny, nr);
-        ng.addColorStop(0,   `rgba(${n.col},${0.07 * pulse})`);
-        ng.addColorStop(0.35,`rgba(${n.col},${0.038 * pulse})`);
-        ng.addColorStop(0.7, `rgba(${n.col},${0.012 * pulse})`);
-        ng.addColorStop(1,   `rgba(${n.col},0)`);
-        sfCtx.fillStyle = ng;
-        sfCtx.fillRect(0, 0, sfCanvas.width, sfCanvas.height);
-      });
-    }
-
-    function drawComets(dt) {
-      // Spawn timer
-      nextCometIn -= dt;
-      if (nextCometIn <= 0 && comets.length < MAX_COMETS) {
-        spawnComet();
-        nextCometIn = 10 + Math.random() * 5;
-      }
-
-      const W = sfCanvas.width, H = sfCanvas.height;
-      comets = comets.filter(c => {
-        // Move
-        c.x += c.vx;
-        c.y += c.vy;
-
-        // Fade in quickly, then fade out only when fully off screen
-        const offScreen = c.x < -c.len || c.x > W+c.len || c.y < -c.len || c.y > H+c.len;
-        if (offScreen) c.life -= 0.08;
-        else c.life = Math.min(c.life + 0.05, 1.0);
-
-        if (c.life <= 0) return false;
-
-        // Draw tail
-        const speed = Math.hypot(c.vx, c.vy);
-        const tx = -c.vx / speed;
-        const ty = -c.vy / speed;
-        const grad = sfCtx.createLinearGradient(
-          c.x, c.y,
-          c.x + tx * c.len, c.y + ty * c.len
-        );
-        grad.addColorStop(0,   `rgba(220,235,255,${0.9  * c.life})`);
-        grad.addColorStop(0.08,`rgba(180,210,255,${0.55 * c.life})`);
-        grad.addColorStop(0.35,`rgba(140,185,255,${0.18 * c.life})`);
-        grad.addColorStop(1,   'rgba(100,160,255,0)');
-
-        sfCtx.save();
-        sfCtx.strokeStyle = grad;
-        sfCtx.lineWidth = c.r * 1.8 * c.life;
-        sfCtx.lineCap = 'round';
-        sfCtx.beginPath();
-        sfCtx.moveTo(c.x, c.y);
-        sfCtx.lineTo(c.x + tx * c.len, c.y + ty * c.len);
-        sfCtx.stroke();
-
-        // Comet head glow
-        const hg = sfCtx.createRadialGradient(c.x, c.y, 0, c.x, c.y, c.r * 4);
-        hg.addColorStop(0,   `rgba(240,248,255,${0.95 * c.life})`);
-        hg.addColorStop(0.3, `rgba(180,220,255,${0.4  * c.life})`);
-        hg.addColorStop(1,   'rgba(120,180,255,0)');
-        sfCtx.fillStyle = hg;
-        sfCtx.beginPath();
-        sfCtx.arc(c.x, c.y, c.r * 4, 0, Math.PI * 2);
-        sfCtx.fill();
-
-        sfCtx.restore();
-        return true;
-      });
-    }
-
-    function drawStars(t, dt) {
-      sfCtx.clearRect(0, 0, sfCanvas.width, sfCanvas.height);
-      drawBackground(t);
-
-      stars.forEach(s => {
-        const twinkle = 1 - s.twinkleAmp + s.twinkleAmp * Math.sin(t * s.twinkleSpeed * 1000 + s.phase);
-        const a = s.baseA * twinkle;
-        const [r,g,b] = s.tint;
-
-        // Foreground bright stars: soft bloom halo for depth
-        if (s.layer === 3) {
-          const bloomR = s.r * 3.5;
-          const bloom = sfCtx.createRadialGradient(s.x, s.y, 0, s.x, s.y, bloomR);
-          bloom.addColorStop(0,   `rgba(${r},${g},${b},${a * 0.18})`);
-          bloom.addColorStop(0.5, `rgba(${r},${g},${b},${a * 0.06})`);
-          bloom.addColorStop(1,   `rgba(${r},${g},${b},0)`);
-          sfCtx.beginPath();
-          sfCtx.arc(s.x, s.y, bloomR, 0, Math.PI * 2);
-          sfCtx.fillStyle = bloom;
-          sfCtx.fill();
-
-          // Diffraction cross on very bright stars
-          sfCtx.strokeStyle = `rgba(${r},${g},${b},${a * 0.22})`;
-          sfCtx.lineWidth = 0.6;
-          sfCtx.beginPath();
-          sfCtx.moveTo(s.x - s.r*3.2, s.y); sfCtx.lineTo(s.x + s.r*3.2, s.y);
-          sfCtx.moveTo(s.x, s.y - s.r*3.2); sfCtx.lineTo(s.x, s.y + s.r*3.2);
-          sfCtx.stroke();
-        }
-
-        // Mid layer: subtle cross spike
-        if (s.layer === 2 && s.r > 1.1) {
-          sfCtx.strokeStyle = `rgba(${r},${g},${b},${a * 0.14})`;
-          sfCtx.lineWidth = 0.4;
-          sfCtx.beginPath();
-          sfCtx.moveTo(s.x - s.r*2.2, s.y); sfCtx.lineTo(s.x + s.r*2.2, s.y);
-          sfCtx.moveTo(s.x, s.y - s.r*2.2); sfCtx.lineTo(s.x, s.y + s.r*2.2);
-          sfCtx.stroke();
-        }
-
-        // Star core
-        sfCtx.beginPath();
-        sfCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        sfCtx.fillStyle = `rgba(${r},${g},${b},${a})`;
-        sfCtx.fill();
-      });
-
-      drawComets(dt);
-    }
-
-    window.addEventListener('resize', initStars);
-    initStars();
-
-    // ─── Colour Utilities ─────────────────────────────────────────
-    function hexToRgb(hex) {
-      return [parseInt(hex.slice(1,3),16), parseInt(hex.slice(3,5),16), parseInt(hex.slice(5,7),16)];
-    }
-    function lighten(hex, amt) {
-      const [r,g,b] = hexToRgb(hex);
-      return `rgb(${Math.min(r+amt,255)},${Math.min(g+amt,255)},${Math.min(b+amt,255)})`;
-    }
-    function darken(hex, amt) {
-      const [r,g,b] = hexToRgb(hex);
-      return `rgb(${Math.max(r-amt,0)},${Math.max(g-amt,0)},${Math.max(b-amt,0)})`;
-    }
-
-    // Computed once per frame into cachedScale — never called inside draw loops
-    function computeOrbitScale() {
-      const maxOrbit  = PLANETS[PLANETS.length - 1].orbitRadius;
-      const shortEdge = Math.min(window.innerWidth, window.innerHeight);
-      const available = shortEdge / 2 * (shortEdge < 500 ? 0.92 : 0.88); // tighter on mobile
-      return Math.min(1, available / maxOrbit);
-    }
-
-    // Planet visual radius, scaled down on small screens
-    function planetRadius(p) {
-      const shortEdge = Math.min(window.innerWidth, window.innerHeight);
-      const mobScale  = shortEdge < 500 ? 0.78 : shortEdge < 720 ? 0.9 : 1.0;
-      return p.radius * Math.min(cachedScale + 0.3, 1.2) * mobScale;
-    }
-
-    // ─── Drawing ──────────────────────────────────────────────────
-    function drawSun(t) {
-      const pulse = 1 + 0.018 * Math.sin(t * 0.6);
-      const sx = cx + viewOffX, sy = cy + viewOffY; // centre with view offset
-
-      // Corona — wide soft outer glow
-      const gc = ctx.createRadialGradient(sx,sy,0,sx,sy,140*pulse);
-      gc.addColorStop(0,   'rgba(255,200,60,0.13)');
-      gc.addColorStop(0.3, 'rgba(255,140,20,0.07)');
-      gc.addColorStop(0.65,'rgba(200,60,0,0.025)');
-      gc.addColorStop(1,   'rgba(180,40,0,0)');
-      ctx.beginPath(); ctx.arc(sx,sy,140*pulse,0,Math.PI*2);
-      ctx.fillStyle = gc; ctx.fill();
-
-      // Mid glow
-      const gm = ctx.createRadialGradient(sx,sy,0,sx,sy,70*pulse);
-      gm.addColorStop(0,   'rgba(255,230,100,0.28)');
-      gm.addColorStop(0.4, 'rgba(255,160,30,0.14)');
-      gm.addColorStop(1,   'rgba(200,80,0,0)');
-      ctx.beginPath(); ctx.arc(sx,sy,70*pulse,0,Math.PI*2);
-      ctx.fillStyle = gm; ctx.fill();
-
-      // Sun body
-      const gs = ctx.createRadialGradient(sx-8,sy-8,2,sx,sy,32*pulse);
-      gs.addColorStop(0,    '#fffbe8');
-      gs.addColorStop(0.18, '#fff0a0');
-      gs.addColorStop(0.45, '#f0c040');
-      gs.addColorStop(0.72, '#e07000');
-      gs.addColorStop(1,    'rgba(180,50,0,0)');
-      ctx.beginPath(); ctx.arc(sx,sy,32*pulse,0,Math.PI*2);
-      ctx.fillStyle = gs; ctx.fill();
-
-      // Lens flare spikes
-      const spikeAlpha = 0.06 + 0.025 * Math.sin(t*0.4);
-      [0, Math.PI/2, Math.PI/4, -Math.PI/4].forEach(angle => {
-        const len = (80 + 30 * Math.sin(t*0.3 + angle)) * pulse;
-        const gf = ctx.createLinearGradient(
-          sx + Math.cos(angle)*5, sy + Math.sin(angle)*5,
-          sx + Math.cos(angle)*len, sy + Math.sin(angle)*len
-        );
-        gf.addColorStop(0,   `rgba(255,220,100,${spikeAlpha})`);
-        gf.addColorStop(1,   'rgba(255,200,80,0)');
-        ctx.save();
-        ctx.translate(sx, sy);
-        ctx.rotate(angle);
-        ctx.fillStyle = gf;
-        ctx.fillRect(-1.5, 0, 3, len);
-        ctx.restore();
-      });
-    }
-
-    function drawOrbit(planet) {
-      const i = PLANETS.indexOf(planet);
-      const a = introComplete ? 1 : (cachedPositions[i] ? cachedPositions[i].alpha : 0);
-      if (a <= 0) return;
-      ctx.globalAlpha = a;
-      ctx.beginPath();
-      ctx.arc(cx + viewOffX, cy + viewOffY, planet.orbitRadius * cachedScale, 0, Math.PI * 2);
-      const [or, og, ob] = hexToRgb(planet.color);
-      ctx.strokeStyle = hoveredPlanet === planet
-        ? `rgba(${or},${og},${ob},0.85)`
-        : `rgba(${or},${og},${ob},0.5)`;
-      ctx.lineWidth = hoveredPlanet === planet ? 2 : 1.5;
-      ctx.setLineDash([3, 7]);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.globalAlpha = 1;
-    }
-
-    function drawTrail(planet, i) {
-      const trail = trails[i];
-      if (trail.length < 2) return;
-      const [or, og, ob] = hexToRgb(planet.color);
-      const r = cachedPositions[i].r;
-      // Draw as a single path per trail for fewer draw calls
-      for (let j = 1; j < trail.length; j++) {
-        const t0 = trail[j-1], t1 = trail[j];
-        const prog = j / trail.length;
-        ctx.beginPath();
-        ctx.moveTo(t0.x, t0.y);
-        ctx.lineTo(t1.x, t1.y);
-        ctx.strokeStyle = `rgba(${or},${og},${ob},${prog * prog * 0.42})`;
-        ctx.lineWidth = Math.max(prog * r * 0.55, 0.5);
-        ctx.lineCap = 'round';
-        ctx.stroke();
-      }
-    }
-
-    function drawPlanet(planet, angle, i) {
-      // Use pre-cached position — no trig recalculation
-      const { x, y, r, alpha } = cachedPositions[i];
-      if (alpha <= 0) return;
-      ctx.globalAlpha = alpha;
-      const isSelected = selectedPlanet === planet;
-      const isHovered  = hoveredPlanet  === planet;
-
-      if (planet.hasRings) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.scale(1, 0.35);
-        const rg = ctx.createRadialGradient(0,0,r*1.4,0,0,r*2.3);
-        rg.addColorStop(0,  'rgba(228,209,145,0.5)');
-        rg.addColorStop(0.5,'rgba(228,209,145,0.25)');
-        rg.addColorStop(1,  'rgba(228,209,145,0)');
-        ctx.beginPath(); ctx.arc(0,0,r*2.3,0,Math.PI*2);
-        ctx.fillStyle = rg; ctx.fill();
-        ctx.restore();
-      }
-
-      // Soft always-on ambient glow for depth
-      {
-        const [pr,pg,pb] = hexToRgb(planet.glowColor);
-        const ambR = r * 2.2;
-        const ag = ctx.createRadialGradient(x, y, r * 0.9, x, y, ambR);
-        ag.addColorStop(0,  `rgba(${pr},${pg},${pb},0.10)`);
-        ag.addColorStop(1,  `rgba(${pr},${pg},${pb},0)`);
-        ctx.beginPath(); ctx.arc(x, y, ambR, 0, Math.PI*2);
-        ctx.fillStyle = ag; ctx.fill();
-      }
-      // Stronger glow on hover / select
-      if (isSelected || isHovered) {
-        const [pr,pg,pb] = hexToRgb(planet.glowColor);
-        const glowR = r * (isSelected ? 3.8 : 2.8);
-        const gg = ctx.createRadialGradient(x, y, r * 0.5, x, y, glowR);
-        gg.addColorStop(0,   `rgba(${pr},${pg},${pb},${isSelected ? 0.5 : 0.32})`);
-        gg.addColorStop(0.5, `rgba(${pr},${pg},${pb},${isSelected ? 0.15 : 0.08})`);
-        gg.addColorStop(1,   `rgba(${pr},${pg},${pb},0)`);
-        ctx.beginPath(); ctx.arc(x, y, glowR, 0, Math.PI*2);
-        ctx.fillStyle = gg; ctx.fill();
-      }
-
-      // Draw planet with detailed per-planet appearance
+  if (withRays) {
+    ctx.save();
+    ctx.translate(half, half);
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 4; i++) {
       ctx.save();
+      ctx.rotate((i * Math.PI) / 4);
+      const len = i % 2 === 0 ? half * 0.96 : half * 0.52;
+      const thick = i % 2 === 0 ? size * 0.018 : size * 0.012;
+      const rayGrad = ctx.createLinearGradient(-len, 0, len, 0);
+      rayGrad.addColorStop(0.0, 'rgba(255, 240, 200, 0)');
+      rayGrad.addColorStop(0.45, 'rgba(255, 242, 206, 0.12)');
+      rayGrad.addColorStop(0.5, 'rgba(255, 252, 236, 0.42)');
+      rayGrad.addColorStop(0.55, 'rgba(255, 242, 206, 0.12)');
+      rayGrad.addColorStop(1.0, 'rgba(255, 240, 200, 0)');
+      ctx.fillStyle = rayGrad;
       ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.clip();
-      drawPlanetTexture(ctx, planet.name, x, y, r, planet.color);
+      ctx.ellipse(0, 0, len, thick, 0, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
+    }
+    ctx.restore();
+  }
 
-      if (isSelected) {
-        ctx.beginPath(); ctx.arc(x,y,r+4,0,Math.PI*2);
-        ctx.strokeStyle = planet.color + 'cc';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+// Delicate 4-point diffraction star sprite for brightest hero stars
+function createHeroStarTexture(size = 64) {
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const half = size / 2;
+
+  const core = ctx.createRadialGradient(half, half, 0, half, half, half * 0.42);
+  core.addColorStop(0.0, 'rgba(255, 255, 255, 1)');
+  core.addColorStop(0.35, 'rgba(255, 255, 255, 0.45)');
+  core.addColorStop(1.0, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = core;
+  ctx.fillRect(0, 0, size, size);
+
+  ctx.save();
+  ctx.translate(half, half);
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 2; i++) {
+    ctx.save();
+    ctx.rotate((i * Math.PI) / 2);
+    const rg = ctx.createLinearGradient(-half, 0, half, 0);
+    rg.addColorStop(0.0, 'rgba(255,255,255,0)');
+    rg.addColorStop(0.5, 'rgba(255,255,255,0.62)');
+    rg.addColorStop(1.0, 'rgba(255,255,255,0)');
+    ctx.fillStyle = rg;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, half * 0.96, 1.35, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+// ─── Build Deep-Space Sky (Milky Way Band + Multi-Color Stars) ─
+function buildDeepSpaceSky(disposables, starTimeUniforms) {
+  const skyGroup = new THREE.Group();
+  skyGroup.name = 'deepSpaceSky';
+
+  // 1. Inverted celestial dome with subtle tilted Milky Way band & dust lanes
+  const mwGeo = new THREE.SphereGeometry(720, 48, 36);
+  const mwMat = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    depthWrite: false,
+    uniforms: {
+      uTilt: { value: new THREE.Matrix3().setFromMatrix4(new THREE.Matrix4().makeRotationFromEuler(_tempEuler)) },
+    },
+    vertexShader: /* glsl */ `
+      varying vec3 vDir;
+      void main() {
+        vDir = normalize(position);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       }
-      ctx.globalAlpha = 1; // reset after per-planet alpha
-    }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform mat3 uTilt;
+      varying vec3 vDir;
+      ${GLSL_NOISE}
 
-    // ─── Planet Texture Painter ──────────────────────────────────────
-    function drawPlanetTexture(ctx, name, x, y, r, baseColor) {
-      let g;
-      switch(name) {
-        case 'Mercury': {
-          g = ctx.createRadialGradient(x-r*0.3,y-r*0.3,r*0.05,x,y,r);
-          g.addColorStop(0,'#d4d4ce'); g.addColorStop(0.4,'#9e9e96');
-          g.addColorStop(0.75,'#6e6e68'); g.addColorStop(1,'#3a3a38');
-          ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
-          // craters
-          [[0.3,0.2,0.18],[-0.4,0.35,0.12],[0.1,-0.45,0.15],[-0.2,-0.2,0.1],[0.45,-0.1,0.08]].forEach(([dx,dy,cr])=>{
-            const cx2=x+dx*r, cy2=y+dy*r, cr2=cr*r;
-            const cg=ctx.createRadialGradient(cx2-cr2*0.3,cy2-cr2*0.3,cr2*0.1,cx2,cy2,cr2);
-            cg.addColorStop(0,'rgba(80,80,78,0.7)'); cg.addColorStop(1,'rgba(60,60,58,0)');
-            ctx.beginPath(); ctx.arc(cx2,cy2,cr2,0,Math.PI*2); ctx.fillStyle=cg; ctx.fill();
-          });
-          break;
-        }
-        case 'Venus': {
-          g = ctx.createRadialGradient(x-r*0.2,y-r*0.2,r*0.05,x,y,r);
-          g.addColorStop(0,'#f5e4a0'); g.addColorStop(0.3,'#e8c870');
-          g.addColorStop(0.65,'#c8963c'); g.addColorStop(1,'#7a4a10');
-          ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
-          // cloud bands
-          for(let i=0;i<4;i++){
-            const by=y-r*0.6+i*r*0.4;
-            const bg=ctx.createLinearGradient(x-r,by-r*0.08,x+r,by+r*0.08);
-            bg.addColorStop(0,'rgba(255,240,180,0)');
-            bg.addColorStop(0.5,'rgba(255,240,180,0.18)');
-            bg.addColorStop(1,'rgba(255,240,180,0)');
-            ctx.fillStyle=bg; ctx.fillRect(x-r,by-r*0.08,r*2,r*0.16);
-          }
-          break;
-        }
-        case 'Earth': {
-          // ocean base
-          g = ctx.createRadialGradient(x-r*0.3,y-r*0.3,r*0.05,x,y,r);
-          g.addColorStop(0,'#5baee8'); g.addColorStop(0.5,'#1a6fad');
-          g.addColorStop(0.85,'#0d4a7a'); g.addColorStop(1,'#061e33');
-          ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
-          // continents
-          const continents=[
-            [0.05,-0.1,r*0.38,r*0.28,'#3a8a3a'],   // Americas-ish
-            [0.42,0.05,r*0.28,r*0.32,'#4a9a3a'],    // Europe/Africa
-            [0.55,-0.25,r*0.22,r*0.18,'#5aaa4a'],   // Asia top
-            [-0.3,0.35,r*0.2,r*0.14,'#6ab44a'],     // Australia
-          ];
-          continents.forEach(([dx,dy,w,h,col])=>{
-            ctx.beginPath();
-            ctx.ellipse(x+dx*r,y+dy*r,w*0.5,h*0.5,dx*0.5,0,Math.PI*2);
-            ctx.fillStyle=col; ctx.fill();
-          });
-          // cloud wisps
-          [[0.0,-0.5,0.5],[-0.3,0.1,0.35],[0.3,0.3,0.4]].forEach(([dx,dy,w])=>{
-            const cg=ctx.createRadialGradient(x+dx*r,y+dy*r,0,x+dx*r,y+dy*r,w*r);
-            cg.addColorStop(0,'rgba(255,255,255,0.45)');
-            cg.addColorStop(1,'rgba(255,255,255,0)');
-            ctx.beginPath(); ctx.arc(x+dx*r,y+dy*r,w*r,0,Math.PI*2);
-            ctx.fillStyle=cg; ctx.fill();
-          });
-          break;
-        }
-        case 'Mars': {
-          g = ctx.createRadialGradient(x-r*0.3,y-r*0.25,r*0.05,x,y,r);
-          g.addColorStop(0,'#e8714a'); g.addColorStop(0.4,'#c1440e');
-          g.addColorStop(0.75,'#8a2800'); g.addColorStop(1,'#3a0f00');
-          ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
-          // polar ice cap
-          const pg2=ctx.createRadialGradient(x,y-r*0.88,0,x,y-r*0.88,r*0.25);
-          pg2.addColorStop(0,'rgba(240,235,225,0.9)'); pg2.addColorStop(1,'rgba(240,235,225,0)');
-          ctx.beginPath(); ctx.arc(x,y-r*0.88,r*0.25,0,Math.PI*2);
-          ctx.fillStyle=pg2; ctx.fill();
-          // surface variation
-          const mg=ctx.createRadialGradient(x+r*0.2,y+r*0.1,0,x+r*0.2,y+r*0.1,r*0.45);
-          mg.addColorStop(0,'rgba(100,30,0,0.35)'); mg.addColorStop(1,'rgba(100,30,0,0)');
-          ctx.beginPath(); ctx.arc(x+r*0.2,y+r*0.1,r*0.45,0,Math.PI*2);
-          ctx.fillStyle=mg; ctx.fill();
-          break;
-        }
-        case 'Jupiter': {
-          // base orange-tan
-          ctx.fillStyle='#c9924a';
-          ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
-          // bands
-          const bands=[
-            [-0.75,'#e8c47a',0.22],[-0.45,'#b87030',0.18],[-0.15,'#e0a858',0.2],
-            [0.15,'#a05820',0.2],[0.45,'#d4904a',0.18],[0.72,'#c07038',0.22],
-          ];
-          bands.forEach(([dy,col,h])=>{
-            const bg=ctx.createLinearGradient(x-r,y+dy*r,x+r,y+dy*r);
-            bg.addColorStop(0,col+'00'); bg.addColorStop(0.15,col);
-            bg.addColorStop(0.85,col); bg.addColorStop(1,col+'00');
-            ctx.fillStyle=bg; ctx.fillRect(x-r,y+dy*r-h*r*0.5,r*2,h*r);
-          });
-          // Great Red Spot
-          const grs=ctx.createRadialGradient(x+r*0.25,y+r*0.2,0,x+r*0.25,y+r*0.2,r*0.18);
-          grs.addColorStop(0,'#c03020'); grs.addColorStop(0.5,'#a02818');
-          grs.addColorStop(1,'rgba(140,30,15,0)');
-          ctx.beginPath(); ctx.ellipse(x+r*0.25,y+r*0.2,r*0.18,r*0.12,0.2,0,Math.PI*2);
-          ctx.fillStyle=grs; ctx.fill();
-          break;
-        }
-        case 'Saturn': {
-          g = ctx.createRadialGradient(x-r*0.25,y-r*0.25,r*0.05,x,y,r);
-          g.addColorStop(0,'#f0e0a0'); g.addColorStop(0.4,'#d4b060');
-          g.addColorStop(0.75,'#a07830'); g.addColorStop(1,'#4a3010');
-          ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
-          // subtle bands
-          [[-0.3,'rgba(255,220,120,0.2)',0.2],[0.2,'rgba(180,130,50,0.2)',0.18]].forEach(([dy,col,h])=>{
-            ctx.fillStyle=col; ctx.fillRect(x-r,y+dy*r-h*r*0.5,r*2,h*r);
-          });
-          break;
-        }
-        case 'Uranus': {
-          g = ctx.createRadialGradient(x-r*0.3,y-r*0.3,r*0.05,x,y,r);
-          g.addColorStop(0,'#b0f0f0'); g.addColorStop(0.4,'#6dd8d8');
-          g.addColorStop(0.75,'#30a0b0'); g.addColorStop(1,'#104858');
-          ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
-          // faint bands
-          [[-0.2,'rgba(160,240,240,0.15)',0.35],[0.3,'rgba(40,140,160,0.12)',0.3]].forEach(([dy,col,h])=>{
-            ctx.fillStyle=col; ctx.fillRect(x-r,y+dy*r-h*r*0.5,r*2,h*r);
-          });
-          break;
-        }
-        case 'Neptune': {
-          g = ctx.createRadialGradient(x-r*0.3,y-r*0.3,r*0.05,x,y,r);
-          g.addColorStop(0,'#6080e8'); g.addColorStop(0.35,'#3050c8');
-          g.addColorStop(0.7,'#1828a0'); g.addColorStop(1,'#080c40');
-          ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
-          // Great Dark Spot
-          const ds=ctx.createRadialGradient(x-r*0.2,y-r*0.1,0,x-r*0.2,y-r*0.1,r*0.22);
-          ds.addColorStop(0,'rgba(5,10,60,0.7)'); ds.addColorStop(1,'rgba(5,10,60,0)');
-          ctx.beginPath(); ctx.ellipse(x-r*0.2,y-r*0.1,r*0.22,r*0.14,0.3,0,Math.PI*2);
-          ctx.fillStyle=ds; ctx.fill();
-          // bright cloud streak
-          const cs=ctx.createRadialGradient(x+r*0.1,y-r*0.3,0,x+r*0.1,y-r*0.3,r*0.18);
-          cs.addColorStop(0,'rgba(180,200,255,0.5)'); cs.addColorStop(1,'rgba(180,200,255,0)');
-          ctx.beginPath(); ctx.arc(x+r*0.1,y-r*0.3,r*0.18,0,Math.PI*2);
-          ctx.fillStyle=cs; ctx.fill();
-          break;
-        }
-        default: {
-          g = ctx.createRadialGradient(x-r*0.3,y-r*0.3,r*0.1,x,y,r);
-          g.addColorStop(0,lighten(baseColor,40)); g.addColorStop(0.6,baseColor);
-          g.addColorStop(1,darken(baseColor,40));
-          ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
-        }
+      void main() {
+        // Rotate into tilted galactic plane coordinates
+        vec3 g = normalize(uTilt * vDir);
+
+        // Galactic band vertical envelope (soft diagonal sweep)
+        float band = exp(-pow(abs(g.y) / 0.24, 1.55));
+        float wideGlow = exp(-pow(abs(g.y) / 0.56, 1.8));
+
+        // Cloud turbulence and subtle dark dust rift along galactic equator
+        float cloud = fbm3(g * 4.2 + vec3(3.2, -1.7, 5.4));
+        float fine = fbm3(g * 10.5 + vec3(-4.1, 2.3, 1.9));
+        float riftNoise = fbm3(g * 6.5 + vec3(9.4, 0.5, -2.8));
+        float rift = exp(-pow((g.y + (riftNoise - 0.5) * 0.085) / 0.058, 2.0));
+
+        // Subtle warmer core density toward one galactic quadrant
+        float coreDir = max(0.0, dot(normalize(vec3(g.x, g.y * 1.9, g.z)), normalize(vec3(0.76, 0.0, -0.65))));
+        float coreBulge = pow(coreDir, 3.2) * exp(-pow(abs(g.y) / 0.21, 2.0));
+
+        // Deep cosmic palette matching Galactic's #02030a void
+        vec3 voidCol = vec3(0.004, 0.007, 0.022);
+        vec3 outerBlue = vec3(0.030, 0.058, 0.135);
+        vec3 midBand = vec3(0.082, 0.118, 0.215);
+        vec3 starCloud = vec3(0.18, 0.205, 0.295);
+        vec3 warmCore = vec3(0.27, 0.205, 0.175);
+
+        vec3 col = voidCol;
+        col += outerBlue * wideGlow * (0.28 + 0.35 * cloud);
+        col += midBand * band * (0.34 + 0.55 * cloud);
+        col += starCloud * band * smoothstep(0.36, 0.78, fine) * 0.42;
+        col += warmCore * coreBulge * (0.48 + 0.45 * cloud);
+
+        // Carve understated dark dust lane rift through center of the Milky Way
+        float dustMask = rift * smoothstep(0.30, 0.72, riftNoise) * 0.62;
+        col = mix(col, voidCol * 0.9, dustMask);
+
+        gl_FragColor = vec4(col, 1.0);
       }
-      // Universal edge vignette for spherical look
-      const vg = ctx.createRadialGradient(x,y,r*0.55,x,y,r);
-      vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,0.6)');
-      ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fillStyle=vg; ctx.fill();
-      // Light source highlight
-      const lg = ctx.createRadialGradient(x-r*0.38,y-r*0.38,0,x-r*0.38,y-r*0.38,r*0.7);
-      lg.addColorStop(0,'rgba(255,255,255,0.18)'); lg.addColorStop(1,'rgba(255,255,255,0)');
-      ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fillStyle=lg; ctx.fill();
+    `,
+  });
+  const mwMesh = new THREE.Mesh(mwGeo, mwMat);
+  mwMesh.name = 'milkyWayDome';
+  skyGroup.add(mwMesh);
+  disposables.geometries.push(mwGeo);
+  disposables.materials.push(mwMat);
+
+  // Spectral star color palette (O/B blue, A white, F/G cream, K gold, M amber)
+  const spectralColors = [
+    { color: '#9dcaff', weight: 0.14 },
+    { color: '#d7e9ff', weight: 0.20 },
+    { color: '#f5f7ff', weight: 0.30 },
+    { color: '#fff0d1', weight: 0.18 },
+    { color: '#ffd092', weight: 0.12 },
+    { color: '#ffa97a', weight: 0.06 },
+  ];
+
+  function pickSpectralColor(rand) {
+    let r = rand();
+    for (const s of spectralColors) {
+      r -= s.weight;
+      if (r <= 0) return s.color;
     }
+    return '#f5f7ff';
+  }
 
-    // ─── Intro Helpers ────────────────────────────────────────────
-    function easeInOut(t) { return t < 0.5 ? 2*t*t : -1+(4-2*t)*t; }
+  _tempQuat.setFromEuler(_tempEuler).invert();
 
-    function updateIntro(t) { /* no-op — handled by CSS + setTimeout sequencer */ }
+  // Helper to build a GPU star Points layer
+  function createStarLayer({ name, count, seed, minRadius, maxRadius, bandBias, sizeMin, sizeMax, alphaBase, twinkleAmt }) {
+    const rand = createRng(seed);
+    const positions = new Float32Array(count * 3);
+    const colors = new Float32Array(count * 3);
+    const sizes = new Float32Array(count);
+    const phases = new Float32Array(count);
+    const alphas = new Float32Array(count);
 
-    // ── Intro sequencer ──────────────────────────────────────────
-    function runIntroSequence() {
-      // Step 1: Fade in starfield over 800ms
-      const RAMP_MS = 800, RAMP_STEPS = 40;
-      let step = 0;
-      const starsRamp = setInterval(() => {
-        introProgress = easeInOut(Math.min(++step / RAMP_STEPS, 1));
-        if (step >= RAMP_STEPS) clearInterval(starsRamp);
-      }, RAMP_MS / RAMP_STEPS);
-
-      // Step 2 (900ms): Fade in sun over 700ms
-      setTimeout(() => {
-        const SUN_STEPS = 35;
-        let s = 0;
-        const sunRamp = setInterval(() => {
-          sunIntroAlpha = easeInOut(Math.min(++s / SUN_STEPS, 1));
-          if (s >= SUN_STEPS) clearInterval(sunRamp);
-        }, 700 / SUN_STEPS);
-      }, 600);
-
-      // Step 3 (1700ms): Reveal planets one by one
-      PLANETS.forEach((_, i) => {
-        setTimeout(() => {
-          const P_STEPS = 20;
-          let p = 0;
-          const pRamp = setInterval(() => {
-            planetAlpha[i] = easeInOut(Math.min(++p / P_STEPS, 1));
-            if (p >= P_STEPS) { clearInterval(pRamp); }
-          }, 380 / P_STEPS);
-        }, 1700 + i * 180);
-      });
-
-      // Step 4: Mark complete after last planet finishes
-      const lastDone = 1700 + (PLANETS.length - 1) * 180 + 400;
-      setTimeout(() => { introComplete = true; }, lastDone);
-    }
-
-    setTimeout(runIntroSequence, 50);
-
-    // ─── Main Loop ────────────────────────────────────────────────
-    let lastTime = 0;
-    function loop(ts) {
-      const dt = Math.min(ts - lastTime, 50);
-      lastTime = ts;
-      const t  = ts * 0.001;
-
-      // ── Intro sequence ────────────────────────────────────────
-      updateIntro(t);
-
-      // ── Update cached scale once per frame ───────────────────
-      cachedScale = computeOrbitScale();
-
-      // ── Smooth view offset toward drag target ────────────────
-      viewOffX += (dragOffX - viewOffX) * 0.12;
-      viewOffY += (dragOffY - viewOffY) * 0.12;
-
-      // ── Advance angles & update position cache ────────────────
-      if (!paused) {
-        PLANETS.forEach((p, i) => {
-          if (p !== selectedPlanet) angles[i] += p.speed * speedMult * (dt / 16.67);
-        });
-      }
-
-      // Cache positions — computed once, reused everywhere
-      PLANETS.forEach((p, i) => {
-        // During intro, planets slide in from slightly outside their orbit
-        const alpha   = introComplete ? 1 : planetAlpha[i];
-        const slideIn = introComplete ? 1 : (0.7 + 0.3 * alpha); // 0.7→1.0 scale approach
-        const px = cx + viewOffX + Math.cos(angles[i]) * p.orbitRadius * cachedScale * slideIn;
-        const py = cy + viewOffY + Math.sin(angles[i]) * p.orbitRadius * cachedScale * slideIn;
-        cachedPositions[i] = { x: px, y: py, r: planetRadius(p), alpha };
-        // Only record trail once planet is fully visible
-        if (!paused && alpha >= 1) {
-          trails[i].push({ x: px, y: py });
-          if (trails[i].length > TRAIL_LEN) trails[i].shift();
-        }
-      });
-
-      // ── Background (gated by intro starfield alpha) ───────────
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-      ctx.globalAlpha = introComplete ? 1 : introProgress;
-      drawStars(t, dt * 0.001);
-      ctx.globalAlpha = 1;
-
-      // ── Draw scene ───────────────────────────────────────────
-      PLANETS.forEach(p     => drawOrbit(p));
-      PLANETS.forEach((p,i) => drawTrail(p, i));
-
-      // Sun with intro alpha
-      ctx.globalAlpha = introComplete ? 1 : sunIntroAlpha;
-      drawSun(t);
-      ctx.globalAlpha = 1;
-
-      // Planets with per-planet intro alpha
-      PLANETS.forEach((p,i) => drawPlanet(p, angles[i], i));
-
-      requestAnimationFrame(loop);
-    }
-    requestAnimationFrame(loop);
-
-    // ─── Interaction ──────────────────────────────────────────────
-    const label      = document.getElementById('planet-label');
-    const panel      = document.getElementById('info-panel');
-    const panelTag   = document.getElementById('panel-tag');
-    const panelName  = document.getElementById('panel-name');
-    const panelType  = document.getElementById('panel-type');
-    const panelDesc  = document.getElementById('panel-desc');
-    const panelStats   = document.getElementById('panel-stats');
-    const panelSphere  = document.getElementById('panel-sphere');
-    const panelBullets = document.getElementById('panel-bullets');
-
-    const SUN = {
-      name: "The Sun", img: "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001386/GSFC_20171208_Archive_e001386~thumb.jpg",
-      type: "G-Type Main-Sequence Star",
-      color: "#f0c040",
-      glowColor: "#f0c040",
-      bullets: [
-        "Contains 99.86% of all the mass in the solar system — over 1.3 million Earths could fit inside it.",
-        "Surface temperature of ~5,500°C, but the corona (outer atmosphere) mysteriously reaches over 1,000,000°C.",
-        "Every second, the Sun converts 600 million tonnes of hydrogen into helium through nuclear fusion."
-      ],
-      desc: "<p>The Sun is the beating heart of our solar system — a colossal sphere of superheated plasma held together by its own immense gravity. At its core, temperatures exceed 15 million °C, where nuclear fusion fuses hydrogen nuclei into helium, releasing the energy that has lit our sky for 4.6 billion years. That energy takes around 100,000 years to travel from the core to the surface, then just 8 minutes to reach Earth.</p><p style='margin-top:1rem;'>The Sun is currently halfway through its life. In roughly 5 billion years it will expand into a red giant, engulfing Mercury, Venus, and possibly Earth, before shedding its outer layers as a planetary nebula and leaving behind a cooling white dwarf. For now, its solar wind — a constant stream of charged particles — fills the entire solar system, shaping planetary magnetospheres and painting auroras on worlds billions of kilometres away.</p>",
-      stats: [
-        { val: "4.6 Gyr",     label: "Age" },
-        { val: "1,392,700 km",label: "Diameter" },
-        { val: "15,000,000°C",label: "Core Temp" },
-        { val: "~5 Gyr",      label: "Life Remaining" },
-      ]
-    };
-
-    // Uses cachedPositions — no trig, instant lookup
-    function getPlanetPos(i) { return cachedPositions[i]; }
-
-    function hitTest(mx, my) {
-      for (let i = PLANETS.length - 1; i >= 0; i--) {
-        const { x, y, r } = cachedPositions[i];
-        if (Math.hypot(mx - x, my - y) <= r + 8) return i; // +8 for easier touch tapping
-      }
-      const sunR = Math.min(window.innerWidth, window.innerHeight) < 500 ? 28 : 34;
-      if (Math.hypot(mx - (cx + viewOffX), my - (cy + viewOffY)) <= sunR) return 'sun';
-      return -1;
-    }
-
-    function openPanel(planet) {
-      selectedPlanet = planet;
-      panelTag.textContent  = 'Solar System — ' + planet.type;
-      panelName.textContent = planet.name;
-      panelType.textContent = planet.type;
-      // Bullets
-      if (planet.bullets && planet.bullets.length) {
-        panelBullets.innerHTML = planet.bullets.map(b => `<li>${b}</li>`).join('');
-        panelBullets.style.display = 'flex';
+    for (let i = 0; i < count; i++) {
+      const inBand = rand() < bandBias;
+      const theta = rand() * Math.PI * 2;
+      let y;
+      if (inBand) {
+        // Gaussian-like spread tightly around galactic plane
+        const g = (rand() + rand() + rand()) / 3 - 0.5;
+        y = g * 0.62;
       } else {
-        panelBullets.innerHTML = '';
-        panelBullets.style.display = 'none';
+        y = rand() * 2 - 1;
       }
-      // Desc — support plain text or HTML
-      panelDesc.innerHTML = planet.desc || '';
-      // Draw planet texture to offscreen canvas and use as panel sphere image
-      const sz = 80;
-      const offscreen = document.createElement('canvas');
-      offscreen.width = sz; offscreen.height = sz;
-      const offCtx = offscreen.getContext('2d');
-      const cr = sz / 2;
-      offCtx.save();
-      offCtx.beginPath();
-      offCtx.arc(cr, cr, cr, 0, Math.PI * 2);
-      offCtx.clip();
-      drawPlanetTexture(offCtx, planet.name, cr, cr, cr, planet.color);
-      offCtx.restore();
-      const dataUrl = offscreen.toDataURL();
-      panelSphere.style.cssText = `width:${sz}px;height:${sz}px;border-radius:50%;box-shadow:0 0 40px 8px ${planet.glowColor};background:url('${dataUrl}') center/cover;`;
-      panelStats.innerHTML = planet.stats.map(s =>
-        `<div class="stat-item"><span class="stat-val">${s.val}</span><span class="stat-label">${s.label}</span></div>`
-      ).join('');
-      panel.classList.add('open');
-    }
+      const rHoriz = Math.sqrt(Math.max(0, 1 - y * y));
+      const dist = minRadius + rand() * (maxRadius - minRadius);
 
-    function closePanel() {
-      if (!panel.classList.contains('open')) return;
-      selectedPlanet = null;
-      panel.classList.remove('open');
-      panel.classList.add('closing');
-      panel.addEventListener('animationend', () => {
-        panel.classList.remove('closing');
-      }, { once: true });
-    }
-
-    document.getElementById('panel-close').addEventListener('click', closePanel);
-
-    function getEventPos(e) {
-      const rect = canvas.getBoundingClientRect();
-      if (e.touches) return { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top };
-      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
-    }
-
-    canvas.addEventListener('mousemove', e => {
-      const { x, y } = getEventPos(e);
-      const idx = hitTest(x, y);
-      hoveredPlanet = (idx >= 0 && idx !== 'sun') ? PLANETS[idx] : null;
-      canvas.style.cursor = idx !== -1 ? 'pointer' : 'crosshair';
-      if (idx === 'sun') {
-        label.textContent = 'The Sun';
-        label.style.left  = (cx + 36) + 'px';
-        label.style.top   = (cy - 14) + 'px';
-        label.classList.add('visible');
-      } else if (idx >= 0) {
-        const pos = getPlanetPos(idx);
-        label.textContent = PLANETS[idx].name;
-        label.style.left  = (pos.x + 14) + 'px';
-        label.style.top   = (pos.y - 14) + 'px';
-        label.classList.add('visible');
-      } else {
-        label.classList.remove('visible');
+      _tempVec.set(
+        Math.cos(theta) * rHoriz * dist,
+        y * dist,
+        Math.sin(theta) * rHoriz * dist
+      );
+      if (inBand) {
+        _tempVec.applyQuaternion(_tempQuat);
       }
+
+      positions[i * 3] = _tempVec.x;
+      positions[i * 3 + 1] = _tempVec.y;
+      positions[i * 3 + 2] = _tempVec.z;
+
+      _tempColor.set(pickSpectralColor(rand));
+      // Slight saturation variation for natural photographic look
+      const tint = 0.88 + rand() * 0.16;
+      colors[i * 3] = Math.min(1, _tempColor.r * tint);
+      colors[i * 3 + 1] = Math.min(1, _tempColor.g * tint);
+      colors[i * 3 + 2] = Math.min(1, _tempColor.b * tint);
+
+      const brightness = Math.pow(rand(), 3.2);
+      sizes[i] = sizeMin + brightness * (sizeMax - sizeMin);
+      alphas[i] = alphaBase + brightness * (1.0 - alphaBase);
+      phases[i] = rand() * Math.PI * 2;
+    }
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute('aColor', new THREE.BufferAttribute(colors, 3));
+    geo.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
+    geo.setAttribute('aPhase', new THREE.BufferAttribute(phases, 1));
+    geo.setAttribute('aAlpha', new THREE.BufferAttribute(alphas, 1));
+
+    const mat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: {
+        uTime: { value: 0 },
+        uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
+        uTwinkle: { value: twinkleAmt },
+      },
+      vertexShader: /* glsl */ `
+        attribute vec3 aColor;
+        attribute float aSize;
+        attribute float aPhase;
+        attribute float aAlpha;
+        uniform float uTime;
+        uniform float uPixelRatio;
+        uniform float uTwinkle;
+        varying vec3 vColor;
+        varying float vAlpha;
+
+        void main() {
+          vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+          float twinkle = 1.0 - uTwinkle + uTwinkle * (0.5 + 0.5 * sin(uTime * (0.7 + fract(aPhase) * 1.4) + aPhase * 6.2831));
+          vColor = aColor;
+          vAlpha = aAlpha * twinkle;
+          gl_PointSize = aSize * uPixelRatio * (340.0 / max(80.0, -mvPosition.z));
+          gl_Position = projectionMatrix * mvPosition;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        varying vec3 vColor;
+        varying float vAlpha;
+        void main() {
+          vec2 uv = gl_PointCoord - vec2(0.5);
+          float d = length(uv);
+          if (d > 0.5) discard;
+          float core = smoothstep(0.5, 0.0, d);
+          float spark = pow(core, 2.2);
+          gl_FragColor = vec4(vColor, (core * 0.45 + spark * 0.85) * vAlpha);
+        }
+      `,
     });
 
-    canvas.addEventListener('mouseleave', () => {
-      hoveredPlanet = null;
-      label.classList.remove('visible');
+    const pts = new THREE.Points(geo, mat);
+    pts.name = name;
+    pts.frustumCulled = false;
+    skyGroup.add(pts);
+
+    starTimeUniforms.push(mat.uniforms);
+    disposables.geometries.push(geo);
+    disposables.materials.push(mat);
+    return pts;
+  }
+
+  // 2. Main dense spectral starfield (55% biased into tilted Milky Way plane)
+  createStarLayer({
+    name: 'spectralStarfield',
+    count: 7200,
+    seed: 20261224,
+    minRadius: 310,
+    maxRadius: 650,
+    bandBias: 0.54,
+    sizeMin: 1.05,
+    sizeMax: 4.3,
+    alphaBase: 0.28,
+    twinkleAmt: 0.24,
+  });
+
+  // 3. Delicate Milky Way micro-dust star cloud layer
+  createStarLayer({
+    name: 'milkyWayDustStars',
+    count: 2800,
+    seed: 9876543,
+    minRadius: 360,
+    maxRadius: 680,
+    bandBias: 0.96,
+    sizeMin: 0.75,
+    sizeMax: 1.9,
+    alphaBase: 0.14,
+    twinkleAmt: 0.12,
+  });
+
+  // 4. Subtle handful of crisp hero diffraction stars across the sky
+  const heroTex = createHeroStarTexture(64);
+  disposables.textures.push(heroTex);
+  const heroRand = createRng(424242);
+  const heroColors = ['#c8e4ff', '#ffffff', '#ffeac4', '#ffd098', '#e5f1ff'];
+  for (let i = 0; i < 20; i++) {
+    const theta = heroRand() * Math.PI * 2;
+    const y = (heroRand() * 2 - 1) * 0.78;
+    const rHoriz = Math.sqrt(Math.max(0, 1 - y * y));
+    const dist = 420 + heroRand() * 140;
+    const mat = new THREE.SpriteMaterial({
+      map: heroTex,
+      color: heroColors[i % heroColors.length],
+      transparent: true,
+      opacity: 0.5 + heroRand() * 0.35,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
     });
+    const sprite = new THREE.Sprite(mat);
+    sprite.position.set(
+      Math.cos(theta) * rHoriz * dist,
+      y * dist,
+      Math.sin(theta) * rHoriz * dist
+    );
+    const s = 6.5 + heroRand() * 6.5;
+    sprite.scale.set(s, s, 1);
+    skyGroup.add(sprite);
+    disposables.materials.push(mat);
+  }
 
-    canvas.addEventListener('click', e => {
-      const { x, y } = getEventPos(e);
-      const idx = hitTest(x, y);
-      if (idx === 'sun') openPanel(SUN);
-      else if (idx >= 0) openPanel(PLANETS[idx]);
-      else closePanel();
+  return skyGroup;
+}
+
+// ─── Build the Sun (Crisp Bright Star + Subtle Solar Flare Wisps) ─
+function buildSun(disposables, animatedUniforms) {
+  const sunGroup = new THREE.Group();
+  sunGroup.name = 'sunAssembly';
+
+  // 1. Photosphere Core — crisp incandescent white-gold star with gentle animated granulation
+  const coreGeo = new THREE.SphereGeometry(SUN_RADIUS, 64, 64);
+  const coreMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+    },
+    vertexShader: /* glsl */ `
+      varying vec3 vNormal;
+      varying vec3 vLocalPos;
+      varying vec3 vViewPos;
+      void main() {
+        vLocalPos = normalize(position);
+        vNormal = normalize(normalMatrix * normal);
+        vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+        vViewPos = -mvPos.xyz;
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+      varying vec3 vNormal;
+      varying vec3 vLocalPos;
+      varying vec3 vViewPos;
+      ${GLSL_NOISE}
+
+      void main() {
+        vec3 n = normalize(vNormal);
+        vec3 v = normalize(vViewPos);
+        float ndv = clamp(dot(n, v), 0.0, 1.0);
+
+        // Slow, crisp multi-scale granulation in 3D space (zero UV seam)
+        vec3 p = vLocalPos * 4.6;
+        float t = uTime * 0.14;
+        float coarse = fbm3(p + vec3(t, -t * 0.4, t * 0.6));
+        float fine = fbm3(p * 3.1 + vec3(-t * 0.9, t * 0.7, -t * 0.35));
+        float granules = mix(coarse, fine, 0.46);
+
+        // Crisp star palette: incandescent cream-white center -> rich gold -> luminous amber edge
+        vec3 coreWhite = vec3(1.00, 0.99, 0.91);
+        vec3 brightGold = vec3(1.00, 0.84, 0.42);
+        vec3 deepAmber = vec3(0.92, 0.49, 0.13);
+
+        // Gentle limb darkening balanced so the star still reads dazzling & crisp
+        float limb = pow(ndv, 0.55);
+        vec3 col = mix(deepAmber, brightGold, smoothstep(0.08, 0.68, limb));
+        col = mix(col, coreWhite, smoothstep(0.45, 0.98, limb * (0.86 + granules * 0.28)));
+
+        // Subtle bright faculae shimmer without noisy blotches
+        float shimmer = smoothstep(0.56, 0.82, granules) * 0.24;
+        col += vec3(1.0, 0.95, 0.78) * shimmer;
+
+        // Delicate luminous rim line for razor-sharp silhouette
+        float rim = pow(1.0 - ndv, 3.2);
+        col += vec3(1.0, 0.74, 0.34) * rim * 0.55;
+
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+  });
+  const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+  coreMesh.name = 'sunPhotosphere';
+  sunGroup.add(coreMesh);
+  animatedUniforms.push(coreMat.uniforms);
+  disposables.geometries.push(coreGeo);
+  disposables.materials.push(coreMat);
+
+  // 2. Thin Chromosphere Glow Shell — soft golden edge wrap
+  const chromoGeo = new THREE.SphereGeometry(SUN_RADIUS * 1.065, 48, 48);
+  const chromoMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    uniforms: {
+      uTime: { value: 0 },
+    },
+    vertexShader: /* glsl */ `
+      varying vec3 vNormal;
+      varying vec3 vViewPos;
+      void main() {
+        vNormal = normalize(normalMatrix * normal);
+        vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+        vViewPos = -mvPos.xyz;
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+      varying vec3 vNormal;
+      varying vec3 vViewPos;
+      void main() {
+        float ndv = clamp(dot(normalize(vNormal), normalize(vViewPos)), 0.0, 1.0);
+        float glow = pow(1.0 - ndv, 3.1) * 0.85;
+        float breath = 0.94 + 0.06 * sin(uTime * 0.9);
+        gl_FragColor = vec4(vec3(1.0, 0.76, 0.34) * glow * breath, glow * breath);
+      }
+    `,
+  });
+  const chromoMesh = new THREE.Mesh(chromoGeo, chromoMat);
+  chromoMesh.name = 'sunChromosphere';
+  sunGroup.add(chromoMesh);
+  animatedUniforms.push(chromoMat.uniforms);
+  disposables.geometries.push(chromoGeo);
+  disposables.materials.push(chromoMat);
+
+  // 3. Soft Volumetric Corona Wisp Shell (BackSide radial haze with subtle animated rays)
+  const coronaGeo = new THREE.SphereGeometry(SUN_RADIUS * 1.58, 48, 48);
+  const coronaMat = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    uniforms: {
+      uTime: { value: 0 },
+    },
+    vertexShader: /* glsl */ `
+      varying vec3 vNormal;
+      varying vec3 vLocalDir;
+      varying vec3 vViewPos;
+      void main() {
+        vLocalDir = normalize(position);
+        vNormal = normalize(normalMatrix * normal);
+        vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+        vViewPos = -mvPos.xyz;
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+      varying vec3 vNormal;
+      varying vec3 vLocalDir;
+      varying vec3 vViewPos;
+      ${GLSL_NOISE}
+
+      void main() {
+        // On BackSide, inverted normal points inward toward camera
+        float align = clamp(dot(-normalize(vNormal), normalize(vViewPos)), 0.0, 1.0);
+        float halo = pow(align, 2.75);
+        float wisps = fbm3(vLocalDir * 3.8 + vec3(uTime * 0.09, -uTime * 0.06, uTime * 0.05));
+        float intensity = halo * (0.30 + wisps * 0.28);
+        vec3 col = mix(vec3(0.95, 0.56, 0.18), vec3(1.0, 0.90, 0.64), smoothstep(0.25, 0.95, align));
+        gl_FragColor = vec4(col * intensity, intensity);
+      }
+    `,
+  });
+  const coronaMesh = new THREE.Mesh(coronaGeo, coronaMat);
+  coronaMesh.name = 'sunCoronaShell';
+  sunGroup.add(coronaMesh);
+  animatedUniforms.push(coronaMat.uniforms);
+  disposables.geometries.push(coronaGeo);
+  disposables.materials.push(coronaMat);
+
+  // 4. Layered Smooth Radial Star Glow Sprites (signature 100,000 Stars clean gleam)
+  const innerTex = createCoronaTexture({ size: 256, withRays: true });
+  const outerTex = createCoronaTexture({ size: 256, withRays: false });
+  disposables.textures.push(innerTex, outerTex);
+
+  const innerHaloMat = new THREE.SpriteMaterial({
+    map: innerTex,
+    transparent: true,
+    opacity: 0.72,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const innerHalo = new THREE.Sprite(innerHaloMat);
+  innerHalo.name = 'sunHaloInner';
+  innerHalo.scale.set(SUN_RADIUS * 5.2, SUN_RADIUS * 5.2, 1);
+  sunGroup.add(innerHalo);
+  disposables.materials.push(innerHaloMat);
+
+  const outerHaloMat = new THREE.SpriteMaterial({
+    map: outerTex,
+    transparent: true,
+    opacity: 0.34,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const outerHalo = new THREE.Sprite(outerHaloMat);
+  outerHalo.name = 'sunHaloOuter';
+  outerHalo.scale.set(SUN_RADIUS * 8.6, SUN_RADIUS * 8.6, 1);
+  sunGroup.add(outerHalo);
+  disposables.materials.push(outerHaloMat);
+
+  // 5. Subtle Arched Solar Flare Wisps (4 delicate magnetic prominence arcs)
+  const flareConfigs = [
+    { lat: 0.28, lon: 0.42, span: 0.44, height: 1.05, radius: 0.14, speed: 0.65, phase: 0.0 },
+    { lat: -0.22, lon: 2.35, span: 0.38, height: 0.88, radius: 0.12, speed: 0.52, phase: 1.7 },
+    { lat: 0.36, lon: 4.10, span: 0.42, height: 0.96, radius: 0.13, speed: 0.58, phase: 3.1 },
+    { lat: -0.14, lon: 5.55, span: 0.32, height: 0.76, radius: 0.11, speed: 0.74, phase: 4.6 },
+  ];
+
+  const flareGroup = new THREE.Group();
+  flareGroup.name = 'sunFlareWisps';
+  sunGroup.add(flareGroup);
+
+  for (const cfg of flareConfigs) {
+    const pts = [];
+    const steps = 16;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const lon = cfg.lon + (t - 0.5) * cfg.span;
+      const lat = cfg.lat + Math.sin(t * Math.PI) * 0.08;
+      const r = SUN_RADIUS * 0.97 + Math.sin(t * Math.PI) * cfg.height;
+      pts.push(
+        new THREE.Vector3(
+          r * Math.cos(lat) * Math.cos(lon),
+          r * Math.sin(lat),
+          r * Math.cos(lat) * Math.sin(lon)
+        )
+      );
+    }
+    const curve = new THREE.CatmullRomCurve3(pts);
+    const tubeGeo = new THREE.TubeGeometry(curve, 32, cfg.radius, 8, false);
+    const tubeMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: {
+        uTime: { value: 0 },
+        uSpeed: { value: cfg.speed },
+        uPhase: { value: cfg.phase },
+      },
+      vertexShader: /* glsl */ `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform float uTime;
+        uniform float uSpeed;
+        uniform float uPhase;
+        varying vec2 vUv;
+
+        void main() {
+          // Smooth zero-opacity taper at both anchored ends of the prominence
+          float along = sin(vUv.x * 3.14159265);
+          along = pow(max(0.0, along), 1.45);
+          float pulse = 0.55 + 0.45 * sin(uTime * uSpeed + uPhase);
+          float flow = 0.65 + 0.35 * sin(vUv.x * 9.0 - uTime * (uSpeed * 2.2) + uPhase);
+          float alpha = along * pulse * flow * 0.24;
+          vec3 col = mix(vec3(1.0, 0.58, 0.22), vec3(1.0, 0.92, 0.72), along);
+          gl_FragColor = vec4(col * alpha, alpha);
+        }
+      `,
     });
+    const tubeMesh = new THREE.Mesh(tubeGeo, tubeMat);
+    flareGroup.add(tubeMesh);
+    animatedUniforms.push(tubeMat.uniforms);
+    disposables.geometries.push(tubeGeo);
+    disposables.materials.push(tubeMat);
+  }
 
-    // Touch: tap to open panel, drag to pan view
-    let touchMoved = false;
-    canvas.addEventListener('touchstart', e => {
-      const { x, y } = getEventPos(e);
-      touchStartX  = x;
-      touchStartY  = y;
-      touchMoved   = false;
-      touchDrag    = true;
-    }, { passive: true });
+  return { sunGroup, coreMesh, flareGroup };
+}
 
-    canvas.addEventListener('touchmove', e => {
-      if (!touchDrag) return;
-      const { x, y } = getEventPos(e);
-      const dx = x - touchStartX;
-      const dy = y - touchStartY;
-      if (Math.hypot(dx, dy) > 6) touchMoved = true;
-      // Clamp drag so planets stay mostly in view
-      dragOffX = Math.max(-MAX_DRAG, Math.min(MAX_DRAG, dx));
-      dragOffY = Math.max(-MAX_DRAG, Math.min(MAX_DRAG, dy));
+// ─── Initialize Scene ────────────────────────────────────────
+function initSolarSystem() {
+  const stageEl = document.getElementById('solar-stage');
+  const fallbackEl = document.getElementById('webgl-fallback');
+  const resetBtn = document.getElementById('reset-btn');
+  const pauseBtn = document.getElementById('pause-btn');
+  const pauseIcon = document.getElementById('pause-icon');
+  const pauseLabel = document.getElementById('pause-label');
+  const dockWrap = document.getElementById('hud-dock-wrap');
+  const dockToggle = document.getElementById('dock-toggle');
+  const toggleCaret = document.getElementById('toggle-caret');
+  const toggleLabel = document.getElementById('toggle-label');
+
+  if (!stageEl) return;
+
+  const { supported, isSoftwareGl } = detectSoftwareGl();
+  if (!supported) {
+    if (fallbackEl) fallbackEl.hidden = false;
+    return;
+  }
+
+  const renderer = new THREE.WebGLRenderer({
+    antialias: !isSoftwareGl,
+    powerPreference: 'high-performance',
+  });
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
+  renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setClearColor(0x02030a, 1);
+  stageEl.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x02030a);
+
+  // Studio environment reflection ready for Stage 2 PBR worlds & moons
+  const pmremGenerator = new THREE.PMREMGenerator(renderer);
+  const envTex = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = envTex;
+  pmremGenerator.dispose();
+
+  const camera = new THREE.PerspectiveCamera(
+    48,
+    window.innerWidth / window.innerHeight,
+    0.2,
+    1800
+  );
+  camera.position.copy(DEFAULT_CAM_POS);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.copy(DEFAULT_TARGET);
+  controls.enableDamping = !isSoftwareGl;
+  controls.dampingFactor = 0.06;
+  controls.enablePan = false;
+  controls.minDistance = MIN_ZOOM_DIST;
+  controls.maxDistance = MAX_ZOOM_DIST;
+  controls.rotateSpeed = 0.72;
+  controls.zoomSpeed = 0.92;
+  controls.update();
+
+  // Track GPU resources for clean disposal
+  const disposables = {
+    geometries: [],
+    materials: [],
+    textures: [envTex],
+  };
+  const animatedUniforms = [];
+
+  // Lighting rig prepared for Stage 2 lit planets
+  const lightingRig = new THREE.Group();
+  lightingRig.name = 'lightingRig';
+  const sunLight = new THREE.PointLight(0xfff1d4, 2.8, 0, 0);
+  sunLight.position.set(0, 0, 0);
+  const cosmicFill = new THREE.HemisphereLight(0x3f5f9e, 0x090e20, 0.28);
+  lightingRig.add(sunLight, cosmicFill);
+  scene.add(lightingRig);
+
+  // Deep-space backdrop
+  const skyGroup = buildDeepSpaceSky(disposables, animatedUniforms);
+  scene.add(skyGroup);
+
+  // Sun assembly
+  const { sunGroup, coreMesh, flareGroup } = buildSun(disposables, animatedUniforms);
+  scene.add(sunGroup);
+
+  // Empty system anchor reserved for Stage 2 planets and orbital lines
+  const systemGroup = new THREE.Group();
+  systemGroup.name = 'planetsAndOrbits';
+  scene.add(systemGroup);
+
+  // Pre-warm shaders on real GPUs to avoid first-frame stutter
+  if (!isSoftwareGl) {
+    renderer.compile(scene, camera);
+  }
+
+  // ─── Motion, Controls & Smooth Camera Reset ────────────────
+  const prefersReducedMotion =
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let isPaused = prefersReducedMotion;
+  let isResetting = false;
+  let dockCollapsed = false;
+  let simTime = 0;
+  let lastPerf = performance.now();
+  let frameId = 0;
+  let disposed = false;
+
+  function syncPauseUi() {
+    if (!pauseBtn || !pauseIcon || !pauseLabel) return;
+    pauseBtn.setAttribute('aria-pressed', String(isPaused));
+    pauseIcon.innerHTML = isPaused ? '&#9654;' : '&#10074;&#10074;';
+    pauseLabel.textContent = isPaused ? 'Play' : 'Pause';
+  }
+
+  function syncDockUi() {
+    if (!dockWrap || !dockToggle || !toggleCaret || !toggleLabel) return;
+    dockWrap.classList.toggle('is-collapsed', dockCollapsed);
+    dockToggle.setAttribute('aria-expanded', String(!dockCollapsed));
+    toggleCaret.innerHTML = dockCollapsed ? '&#9652;' : '&#9662;';
+    toggleLabel.textContent = dockCollapsed ? 'Show Controls' : 'Hide Controls';
+  }
+
+  function togglePause() {
+    isPaused = !isPaused;
+    syncPauseUi();
+  }
+
+  function triggerResetView() {
+    isResetting = true;
+  }
+
+  function toggleDock() {
+    dockCollapsed = !dockCollapsed;
+    syncDockUi();
+  }
+
+  // Cancel scripted camera reset immediately whenever the user grabs the controls
+  controls.addEventListener('start', () => {
+    isResetting = false;
+  });
+
+  resetBtn?.addEventListener('click', triggerResetView);
+  pauseBtn?.addEventListener('click', togglePause);
+  dockToggle?.addEventListener('click', toggleDock);
+
+  function onKeyDown(e) {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.code === 'Space') {
       e.preventDefault();
-    }, { passive: false });
+      togglePause();
+    } else if (e.key === 'r' || e.key === 'R') {
+      triggerResetView();
+    } else if (e.key === 'h' || e.key === 'H') {
+      toggleDock();
+    }
+  }
+  window.addEventListener('keydown', onKeyDown);
 
-    canvas.addEventListener('touchend', e => {
-      touchDrag = false;
-      if (!touchMoved) {
-        // It was a tap — check for planet/sun hit
-        const { x, y } = getEventPos(e);
-        const idx = hitTest(x, y);
-        if (idx === 'sun') openPanel(SUN);
-        else if (idx >= 0) openPanel(PLANETS[idx]);
-      } else {
-        // Drag ended — snap offset back to centre smoothly (handled in loop via lerp)
-        dragOffX = 0;
-        dragOffY = 0;
+  function onResize() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const dpr = isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(w, h);
+    for (const u of animatedUniforms) {
+      if (u.uPixelRatio) u.uPixelRatio.value = dpr;
+    }
+  }
+  window.addEventListener('resize', onResize, { passive: true });
+
+  // Sync UI state initially
+  syncPauseUi();
+  syncDockUi();
+
+  // ─── Software-WebGL Paced Render Loop ──────────────────────
+  function afterDraw(cb) {
+    const gl = renderer.getContext();
+    const sync = gl.fenceSync ? gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0) : null;
+    gl.flush();
+    if (!sync) {
+      frameId = window.setTimeout(cb, 80);
+      return;
+    }
+    const poll = () => {
+      if (disposed) {
+        gl.deleteSync(sync);
+        return;
       }
-    }, { passive: true });
+      const state = gl.getSyncParameter(sync, gl.SYNC_STATUS);
+      if (state === gl.UNSIGNALED) {
+        frameId = window.setTimeout(poll, 5);
+      } else {
+        gl.deleteSync(sync);
+        frameId = window.setTimeout(cb, 80);
+      }
+    };
+    frameId = window.setTimeout(poll, 5);
+  }
 
-    // ─── Speed Control ────────────────────────────────────────────
-    const slider   = document.getElementById('speed-slider');
-    const speedVal = document.getElementById('speed-val');
-    const pauseBtn = document.getElementById('pause-btn');
+  function tick() {
+    if (disposed) return;
 
-    slider.addEventListener('input', () => {
-      speedMult = parseFloat(slider.value);
-      speedVal.textContent = speedMult.toFixed(1) + 'x';
-    });
+    const now = performance.now();
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastPerf) / 1000));
+    lastPerf = now;
 
-    pauseBtn.addEventListener('click', () => {
-      paused = !paused;
-      pauseBtn.textContent = paused ? 'RESUME' : 'PAUSE';
-    });
+    if (!isPaused) {
+      simTime += dt;
+      for (const u of animatedUniforms) {
+        if (u.uTime) u.uTime.value = simTime;
+      }
+      // Subtle slow solar axial rotation & flare drift
+      coreMesh.rotation.y += dt * 0.045;
+      flareGroup.rotation.y += dt * 0.025;
+      // Whisper-gentle sky drift so space feels subtly alive
+      skyGroup.rotation.y += dt * 0.0022;
+    }
+
+    if (isResetting) {
+      camera.position.x = THREE.MathUtils.damp(camera.position.x, DEFAULT_CAM_POS.x, 5.2, dt);
+      camera.position.y = THREE.MathUtils.damp(camera.position.y, DEFAULT_CAM_POS.y, 5.2, dt);
+      camera.position.z = THREE.MathUtils.damp(camera.position.z, DEFAULT_CAM_POS.z, 5.2, dt);
+      _tempTarget.copy(controls.target);
+      controls.target.x = THREE.MathUtils.damp(_tempTarget.x, DEFAULT_TARGET.x, 5.2, dt);
+      controls.target.y = THREE.MathUtils.damp(_tempTarget.y, DEFAULT_TARGET.y, 5.2, dt);
+      controls.target.z = THREE.MathUtils.damp(_tempTarget.z, DEFAULT_TARGET.z, 5.2, dt);
+
+      if (
+        camera.position.distanceTo(DEFAULT_CAM_POS) < 0.06 &&
+        controls.target.distanceTo(DEFAULT_TARGET) < 0.02
+      ) {
+        camera.position.copy(DEFAULT_CAM_POS);
+        controls.target.copy(DEFAULT_TARGET);
+        isResetting = false;
+      }
+    }
+
+    controls.update();
+    renderer.render(scene, camera);
+
+    if (isSoftwareGl) {
+      afterDraw(tick);
+    } else {
+      frameId = window.requestAnimationFrame(tick);
+    }
+  }
+
+  // Clean up GPU resources on page leave
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    window.cancelAnimationFrame(frameId);
+    window.clearTimeout(frameId);
+    window.removeEventListener('keydown', onKeyDown);
+    window.removeEventListener('resize', onResize);
+    controls.dispose();
+    for (const g of disposables.geometries) g.dispose();
+    for (const m of disposables.materials) m.dispose();
+    for (const t of disposables.textures) t.dispose();
+    renderer.dispose();
+  }
+  window.addEventListener('pagehide', dispose);
+
+  tick();
+}
+
+initSolarSystem();
