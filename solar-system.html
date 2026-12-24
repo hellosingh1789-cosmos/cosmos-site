@@ -62,7 +62,7 @@
 }
 </script>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/solar-system.css">
+  <link rel="stylesheet" href="css/solar-system.css?v=3">
   <script type="importmap">
   {
     "imports": {
@@ -90,11 +90,42 @@
     </div>
   </div>
 
+  <!-- Crisp Floating Labels Layer (GPU-projected HTML) -->
+  <div id="labels-layer" class="labels-layer" aria-label="Celestial body labels"></div>
+
+  <!-- Info Pop-Up Card (shown when a planet, the Sun, or a moon is selected) -->
+  <aside id="info-card" class="info-card" aria-live="polite" hidden>
+    <div class="info-card-top">
+      <span class="info-kicker" id="info-kicker">PLANET</span>
+      <button type="button" class="info-close" id="info-close" aria-label="Close info card (Esc)" title="Close (Esc)">&times;</button>
+    </div>
+
+    <div class="info-title-row">
+      <span class="info-swatch" id="info-swatch" aria-hidden="true"></span>
+      <h2 class="info-title" id="info-title">Earth</h2>
+    </div>
+
+    <p class="info-desc" id="info-desc"></p>
+
+    <dl class="info-stats" id="info-stats"></dl>
+
+    <div class="info-actions">
+      <a href="earth.html" class="info-cta" id="info-cta">Explore Earth Page &#8599;</a>
+      <button type="button" class="info-parent-btn" id="info-parent-btn" hidden>&#8592; Focus Parent</button>
+    </div>
+
+    <div class="info-stepper" id="info-stepper">
+      <button type="button" class="step-btn" id="prev-planet-btn" aria-label="Previous planet" title="Previous planet (&larr;)">&#8249; Prev</button>
+      <span class="step-index" id="step-index">3 / 8</span>
+      <button type="button" class="step-btn" id="next-planet-btn" aria-label="Next planet" title="Next planet (&rarr;)">Next &#8250;</button>
+    </div>
+  </aside>
+
   <!-- Top Navigation Header -->
   <header>
     <a href="index.html" class="logo">GALACTIC</a>
     <div class="header-actions">
-      <span class="header-hint">Drag to orbit &middot; Scroll to zoom</span>
+      <span class="header-hint">Click any world &middot; Drag to orbit &middot; Scroll to zoom</span>
       <a href="solar-system-guide.html" class="nav-btn">Solar System Guide &#8599;</a>
       <a href="index.html" class="nav-btn">&#8592; Back to Galactic</a>
     </div>
@@ -114,10 +145,10 @@
       <span id="toggle-label">Hide Controls</span>
     </button>
 
-    <div class="hud-dock" id="hud-dock" role="toolbar" aria-label="Solar System camera, speed, and orbit controls">
+    <div class="hud-dock" id="hud-dock" role="toolbar" aria-label="Solar System camera, speed, label, and orbit controls">
       <div class="dock-stage">
         <span class="stage-name">SOLAR SYSTEM</span>
-        <span class="stage-meta">8 WORLDS &middot; REAL TEXTURES</span>
+        <span class="stage-meta">8 WORLDS &middot; 11 MOONS</span>
       </div>
 
       <span class="dock-divider" aria-hidden="true"></span>
@@ -129,6 +160,11 @@
       </label>
 
       <span class="dock-divider" aria-hidden="true"></span>
+
+      <button type="button" class="dock-btn" id="labels-btn" aria-pressed="true" title="Show or hide planet and moon labels (L)">
+        <span class="btn-icon" aria-hidden="true">&#9673;</span>
+        <span>Labels</span>
+      </button>
 
       <button type="button" class="dock-btn" id="orbits-btn" aria-pressed="true" title="Show or hide orbit lines (O)">
         <span class="btn-icon" aria-hidden="true">&#9678;</span>
@@ -147,6 +183,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/solar-system.js"></script>
+  <script type="module" src="js/solar-system.js?v=3"></script>
 </body>
 </html>
