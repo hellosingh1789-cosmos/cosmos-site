@@ -2,14 +2,163 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-// ─── Stage 1 Configuration ───────────────────────────────────
+// ─── Stage 2 Configuration ───────────────────────────────────
 const SUN_RADIUS = 4.2;
-const DEFAULT_CAM_POS = new THREE.Vector3(0, 17, 46);
+const DEFAULT_CAM_POS = new THREE.Vector3(0, 38, 92);
 const DEFAULT_TARGET = new THREE.Vector3(0, 0, 0);
 const MIN_ZOOM_DIST = 9.8;
-const MAX_ZOOM_DIST = 185;
+const MAX_ZOOM_DIST = 240;
 const MILKY_WAY_TILT_X = THREE.MathUtils.degToRad(34);
 const MILKY_WAY_TILT_Z = THREE.MathUtils.degToRad(-18);
+
+// Balanced, visually legible Solar System orbital table (clear of Sun wisps & Saturn rings)
+const PLANET_DATA = [
+  {
+    id: 'mercury',
+    name: 'Mercury',
+    texture: 'textures/mercury.jpg',
+    radius: 0.42,
+    a: 9.5,
+    ecc: 0.06,
+    incDeg: 3.4,
+    ascNodeDeg: 48,
+    tiltDeg: 0.03,
+    orbitSpeed: 0.56,
+    spinSpeed: 0.05,
+    angle: 0.85,
+    orbitColor: '#b8b3aa',
+    roughness: 0.94,
+    atmo: null,
+    ring: null,
+  },
+  {
+    id: 'venus',
+    name: 'Venus',
+    texture: 'textures/venus.jpg',
+    radius: 0.78,
+    a: 13.8,
+    ecc: 0.01,
+    incDeg: 1.8,
+    ascNodeDeg: 76,
+    tiltDeg: 177.4,
+    orbitSpeed: 0.41,
+    spinSpeed: -0.025,
+    angle: 2.35,
+    orbitColor: '#f0cb8b',
+    roughness: 0.86,
+    atmo: { color: '#ffd492', scale: 1.09, intensity: 0.55 },
+    ring: null,
+  },
+  {
+    id: 'earth',
+    name: 'Earth',
+    texture: 'textures/earth.jpg',
+    cloudsTexture: 'textures/earth_clouds.jpg',
+    radius: 0.84,
+    a: 18.8,
+    ecc: 0.017,
+    incDeg: 0.0,
+    ascNodeDeg: 0,
+    tiltDeg: 23.4,
+    orbitSpeed: 0.31,
+    spinSpeed: 0.36,
+    angle: -0.62,
+    orbitColor: '#68c4ff',
+    roughness: 0.78,
+    atmo: { color: '#6ec8ff', scale: 1.11, intensity: 0.72 },
+    ring: null,
+  },
+  {
+    id: 'mars',
+    name: 'Mars',
+    texture: 'textures/mars.jpg',
+    radius: 0.58,
+    a: 24.0,
+    ecc: 0.045,
+    incDeg: 1.85,
+    ascNodeDeg: 129,
+    tiltDeg: 25.2,
+    orbitSpeed: 0.24,
+    spinSpeed: 0.34,
+    angle: 1.25,
+    orbitColor: '#df7c52',
+    roughness: 0.92,
+    atmo: { color: '#e88c5e', scale: 1.08, intensity: 0.42 },
+    ring: null,
+  },
+  {
+    id: 'jupiter',
+    name: 'Jupiter',
+    texture: 'textures/jupiter.jpg',
+    radius: 2.45,
+    a: 34.5,
+    ecc: 0.025,
+    incDeg: 1.3,
+    ascNodeDeg: 100,
+    tiltDeg: 3.1,
+    orbitSpeed: 0.125,
+    spinSpeed: 0.72,
+    angle: -2.18,
+    orbitColor: '#d8b48b',
+    roughness: 0.88,
+    atmo: { color: '#e8d0ad', scale: 1.06, intensity: 0.34 },
+    ring: null,
+  },
+  {
+    id: 'saturn',
+    name: 'Saturn',
+    texture: 'textures/saturn.jpg',
+    radius: 2.05,
+    a: 47.0,
+    ecc: 0.028,
+    incDeg: 2.48,
+    ascNodeDeg: 113,
+    tiltDeg: 26.7,
+    orbitSpeed: 0.088,
+    spinSpeed: 0.66,
+    angle: 0.52,
+    orbitColor: '#e7d2a4',
+    roughness: 0.86,
+    atmo: { color: '#eadab2', scale: 1.065, intensity: 0.36 },
+    ring: { kind: 'saturn', inner: 2.65, outer: 5.05 },
+  },
+  {
+    id: 'uranus',
+    name: 'Uranus',
+    texture: 'textures/uranus.jpg',
+    radius: 1.32,
+    a: 59.5,
+    ecc: 0.02,
+    incDeg: 0.77,
+    ascNodeDeg: 74,
+    tiltDeg: 97.8,
+    orbitSpeed: 0.061,
+    spinSpeed: -0.44,
+    angle: 2.65,
+    orbitColor: '#9de6f0',
+    roughness: 0.84,
+    atmo: { color: '#8ee6f2', scale: 1.08, intensity: 0.45 },
+    ring: { kind: 'uranus', inner: 1.85, outer: 2.55 },
+  },
+  {
+    id: 'neptune',
+    name: 'Neptune',
+    texture: 'textures/neptune.jpg',
+    radius: 1.28,
+    a: 70.5,
+    ecc: 0.009,
+    incDeg: 1.77,
+    ascNodeDeg: 131,
+    tiltDeg: 28.3,
+    orbitSpeed: 0.046,
+    spinSpeed: 0.46,
+    angle: -1.25,
+    orbitColor: '#5d9aff',
+    roughness: 0.82,
+    atmo: { color: '#4f9bff', scale: 1.09, intensity: 0.58 },
+    ring: null,
+  },
+];
 
 // Pre-allocated helpers to avoid per-frame allocations
 const _tempTarget = new THREE.Vector3();
@@ -699,6 +848,404 @@ function buildSun(disposables, animatedUniforms) {
   return { sunGroup, coreMesh, flareGroup };
 }
 
+// ─── Procedural Radial Ring Textures (Saturn & Uranus) ───────
+function createSaturnRingTexture(width = 1024, height = 16) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  const rng = createRng(771122);
+
+  for (let x = 0; x < width; x++) {
+    const t = x / (width - 1); // 0 = inner edge (C ring), 1 = outer edge (F ring)
+    let r = 212;
+    let g = 192;
+    let b = 158;
+    let alpha = 0;
+
+    // Fine concentric ringlet variation
+    const micro =
+      0.86 +
+      0.10 * Math.sin(t * 210.0) +
+      0.06 * Math.sin(t * 485.0 + 1.3) +
+      (rng() - 0.5) * 0.07;
+
+    if (t < 0.04) {
+      alpha = 0;
+    } else if (t < 0.21) {
+      // C Ring (dusky, translucent inner crepe ring)
+      const u = (t - 0.04) / 0.17;
+      r = 156;
+      g = 140;
+      b = 118;
+      alpha = (0.08 + 0.24 * Math.sin(u * Math.PI)) * micro;
+    } else if (t < 0.56) {
+      // B Ring (bright, dense warm cream-gold band)
+      const u = (t - 0.21) / 0.35;
+      r = 232 - u * 14;
+      g = 214 - u * 16;
+      b = 176 - u * 20;
+      const edgeFade = Math.min(1, u * 12) * Math.min(1, (1 - u) * 14);
+      alpha = (0.62 + 0.30 * Math.sin(u * 2.4 + 0.35)) * edgeFade * micro;
+      // Subtle dense inner peak
+      if (u > 0.32 && u < 0.52) alpha = Math.min(0.95, alpha * 1.12);
+    } else if (t < 0.625) {
+      // Cassini Division (sharp dark gap)
+      r = 90;
+      g = 86;
+      b = 80;
+      alpha = 0.045;
+    } else if (t < 0.89) {
+      // A Ring (cool ivory-buff outer band)
+      const u = (t - 0.625) / 0.265;
+      r = 204 - u * 18;
+      g = 194 - u * 16;
+      b = 172 - u * 14;
+      alpha = (0.50 + 0.18 * Math.cos(u * 4.2)) * micro;
+      // Encke Gap near outer edge of A ring
+      if (t > 0.822 && t < 0.84) alpha *= 0.08;
+    } else if (t > 0.925 && t < 0.96) {
+      // Delicate narrow F Ring
+      const u = (t - 0.925) / 0.035;
+      r = 218;
+      g = 208;
+      b = 186;
+      alpha = 0.32 * Math.sin(u * Math.PI);
+    }
+
+    ctx.fillStyle = `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)}, ${Math.max(0, Math.min(1, alpha)).toFixed(3)})`;
+    ctx.fillRect(x, 0, 1, height);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function createUranusRingTexture(width = 512, height = 8) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+
+  // Subtle icy silver-cyan rings matching Voyager 2 observations
+  const bands = [
+    { pos: 0.18, width: 0.03, alpha: 0.14 },
+    { pos: 0.30, width: 0.025, alpha: 0.18 },
+    { pos: 0.44, width: 0.035, alpha: 0.22 },
+    { pos: 0.59, width: 0.022, alpha: 0.16 },
+    { pos: 0.72, width: 0.028, alpha: 0.24 },
+    { pos: 0.88, width: 0.055, alpha: 0.42 }, // Brightest Epsilon ring
+  ];
+
+  for (let x = 0; x < width; x++) {
+    const t = x / (width - 1);
+    let alpha = 0.025;
+    for (const b of bands) {
+      const d = Math.abs(t - b.pos) / b.width;
+      if (d < 1) alpha = Math.max(alpha, b.alpha * Math.cos(d * Math.PI * 0.5));
+    }
+    ctx.fillStyle = `rgba(176, 226, 236, ${Math.min(1, alpha).toFixed(3)})`;
+    ctx.fillRect(x, 0, 1, height);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+// Compute exact 3D point on an inclined elliptical orbit (focus at origin Sun)
+function setOrbitPosition(orbit, theta, out) {
+  const { a, ecc, incRad, ascRad } = orbit;
+  const r = (a * (1 - ecc * ecc)) / (1 + ecc * Math.cos(theta));
+  const xOrb = r * Math.cos(theta);
+  const zOrb = r * Math.sin(theta);
+
+  // Tilt by inclination around local X, then rotate by ascending node around global Y
+  const cosI = Math.cos(incRad);
+  const sinI = Math.sin(incRad);
+  const yInc = zOrb * sinI;
+  const zInc = zOrb * cosI;
+
+  const cosO = Math.cos(ascRad);
+  const sinO = Math.sin(ascRad);
+  out.set(
+    xOrb * cosO - zInc * sinO,
+    yInc,
+    xOrb * sinO + zInc * cosO
+  );
+  return out;
+}
+
+// Sun-aware Fresnel atmospheric rim glow (bright on sunlit limb, dim on nightside)
+function buildPlanetAtmosphere(radius, atmoCfg, disposables) {
+  const geo = new THREE.SphereGeometry(radius * atmoCfg.scale, 36, 28);
+  const mat = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    uniforms: {
+      uColor: { value: new THREE.Color(atmoCfg.color) },
+      uIntensity: { value: atmoCfg.intensity },
+    },
+    vertexShader: /* glsl */ `
+      varying vec3 vWorldNormal;
+      varying vec3 vWorldPos;
+      void main() {
+        vec4 worldPos = modelMatrix * vec4(position, 1.0);
+        vWorldPos = worldPos.xyz;
+        vWorldNormal = normalize(mat3(modelMatrix) * normal);
+        gl_Position = projectionMatrix * viewMatrix * worldPos;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uColor;
+      uniform float uIntensity;
+      varying vec3 vWorldNormal;
+      varying vec3 vWorldPos;
+      void main() {
+        vec3 n = normalize(vWorldNormal);
+        vec3 viewDir = normalize(cameraPosition - vWorldPos);
+        // BackSide normal points outward from planet center; invert against view for soft halo
+        float rim = pow(clamp(dot(-n, viewDir), 0.0, 1.0), 3.1);
+        vec3 toSun = normalize(-vWorldPos);
+        float daySide = smoothstep(-0.32, 0.52, dot(n, toSun));
+        float alpha = rim * uIntensity * (0.14 + 0.86 * daySide);
+        gl_FragColor = vec4(uColor * alpha, alpha);
+      }
+    `,
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  disposables.geometries.push(geo);
+  disposables.materials.push(mat);
+  return mesh;
+}
+
+// Radial-UV ring mesh with analytic crisp planetary shadow opposite the Sun
+function buildPlanetaryRing(data, ringTextures, disposables) {
+  const { inner, outer, kind } = data.ring;
+  const geo = new THREE.RingGeometry(inner, outer, 128, 1);
+
+  // Remap UVs radially so 1D ring texture wraps cleanly 360° from inner -> outer
+  const posAttr = geo.attributes.position;
+  const uvAttr = geo.attributes.uv;
+  const span = outer - inner;
+  for (let i = 0; i < posAttr.count; i++) {
+    const x = posAttr.getX(i);
+    const y = posAttr.getY(i);
+    const dist = Math.hypot(x, y);
+    uvAttr.setXY(i, (dist - inner) / span, 0.5);
+  }
+  uvAttr.needsUpdate = true;
+
+  const ringTex = kind === 'saturn' ? ringTextures.saturn : ringTextures.uranus;
+  const mat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    uniforms: {
+      uMap: { value: ringTex },
+      uPlanetPos: { value: new THREE.Vector3() },
+      uPlanetRadius: { value: data.radius * 0.99 },
+      uOpacity: { value: kind === 'saturn' ? 0.96 : 0.72 },
+    },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      varying vec3 vWorldPos;
+      void main() {
+        vUv = uv;
+        vec4 worldPos = modelMatrix * vec4(position, 1.0);
+        vWorldPos = worldPos.xyz;
+        gl_Position = projectionMatrix * viewMatrix * worldPos;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D uMap;
+      uniform vec3 uPlanetPos;
+      uniform float uPlanetRadius;
+      uniform float uOpacity;
+      varying vec2 vUv;
+      varying vec3 vWorldPos;
+
+      void main() {
+        vec4 tex = texture2D(uMap, vUv);
+        if (tex.a < 0.015) discard;
+
+        // Analytic ray-sphere umbra/penumbra shadow cast by the planet opposite the Sun (0,0,0)
+        vec3 sunDir = normalize(-uPlanetPos);
+        vec3 rel = vWorldPos - uPlanetPos;
+        float proj = dot(rel, sunDir);
+        float shadow = 1.0;
+        if (proj < 0.0) {
+          float perp = length(rel - sunDir * proj);
+          shadow = mix(0.14, 1.0, smoothstep(uPlanetRadius * 0.94, uPlanetRadius * 1.06, perp));
+        }
+
+        // Gentle warm sunlight attenuation
+        vec3 col = tex.rgb * (0.94 * shadow);
+        gl_FragColor = vec4(col, tex.a * uOpacity);
+      }
+    `,
+  });
+
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.name = `${data.id}Rings`;
+  disposables.geometries.push(geo);
+  disposables.materials.push(mat);
+  return { mesh, uniforms: mat.uniforms };
+}
+
+// ─── Build All 8 Planets + Real Textures + Elliptical Orbits ─
+function buildSolarSystemPlanets(systemGroup, maxAnisotropy, disposables) {
+  const texLoader = new THREE.TextureLoader();
+  const ringTextures = {
+    saturn: createSaturnRingTexture(1024, 16),
+    uranus: createUranusRingTexture(512, 8),
+  };
+  disposables.textures.push(ringTextures.saturn, ringTextures.uranus);
+
+  const orbitsGroup = new THREE.Group();
+  orbitsGroup.name = 'orbitLines';
+  systemGroup.add(orbitsGroup);
+
+  const planets = [];
+  const tempPoint = new THREE.Vector3();
+  const ORBIT_SEGMENTS = 192;
+
+  for (const data of PLANET_DATA) {
+    const orbit = {
+      a: data.a,
+      ecc: data.ecc,
+      incRad: THREE.MathUtils.degToRad(data.incDeg),
+      ascRad: THREE.MathUtils.degToRad(data.ascNodeDeg),
+    };
+
+    // 1. Crisp translucent inclined elliptical orbit path
+    const orbitPts = new Float32Array(ORBIT_SEGMENTS * 3);
+    for (let i = 0; i < ORBIT_SEGMENTS; i++) {
+      const th = (i / ORBIT_SEGMENTS) * Math.PI * 2;
+      setOrbitPosition(orbit, th, tempPoint);
+      orbitPts[i * 3] = tempPoint.x;
+      orbitPts[i * 3 + 1] = tempPoint.y;
+      orbitPts[i * 3 + 2] = tempPoint.z;
+    }
+    const orbitGeo = new THREE.BufferGeometry();
+    orbitGeo.setAttribute('position', new THREE.BufferAttribute(orbitPts, 3));
+    const orbitMat = new THREE.LineBasicMaterial({
+      color: data.orbitColor,
+      transparent: true,
+      opacity: 0.24,
+      depthWrite: false,
+    });
+    const orbitLine = new THREE.LineLoop(orbitGeo, orbitMat);
+    orbitLine.name = `${data.id}Orbit`;
+    orbitsGroup.add(orbitLine);
+    disposables.geometries.push(orbitGeo);
+    disposables.materials.push(orbitMat);
+
+    // 2. Orbital pivot & axial-tilt anchor (clean hierarchy for Stage 3 labels & moons)
+    const orbitPivot = new THREE.Group();
+    orbitPivot.name = `${data.id}Pivot`;
+    setOrbitPosition(orbit, data.angle, orbitPivot.position);
+    systemGroup.add(orbitPivot);
+
+    const tiltGroup = new THREE.Group();
+    tiltGroup.name = `${data.id}Tilt`;
+    tiltGroup.rotation.z = THREE.MathUtils.degToRad(data.tiltDeg);
+    orbitPivot.add(tiltGroup);
+
+    // 3. Textured planet sphere (real compressed equirectangular map)
+    const map = texLoader.load(data.texture);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.wrapS = THREE.RepeatWrapping;
+    map.wrapT = THREE.ClampToEdgeWrapping;
+    map.anisotropy = maxAnisotropy;
+    disposables.textures.push(map);
+
+    const geo = new THREE.SphereGeometry(data.radius, 48, 36);
+    const mat = new THREE.MeshStandardMaterial({
+      map,
+      color: 0xffffff,
+      roughness: data.roughness,
+      metalness: 0.0,
+      envMapIntensity: 0.08,
+    });
+    const spinMesh = new THREE.Mesh(geo, mat);
+    spinMesh.name = `${data.id}Mesh`;
+    spinMesh.userData.planetId = data.id;
+    tiltGroup.add(spinMesh);
+    disposables.geometries.push(geo);
+    disposables.materials.push(mat);
+
+    // 4. Earth rotating cloud layer (grayscale alpha map kept in linear space)
+    let cloudMesh = null;
+    if (data.cloudsTexture) {
+      const cloudMap = texLoader.load(data.cloudsTexture);
+      cloudMap.wrapS = THREE.RepeatWrapping;
+      cloudMap.wrapT = THREE.ClampToEdgeWrapping;
+      cloudMap.anisotropy = maxAnisotropy;
+      disposables.textures.push(cloudMap);
+
+      const cloudGeo = new THREE.SphereGeometry(data.radius * 1.022, 48, 36);
+      const cloudMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        alphaMap: cloudMap,
+        transparent: true,
+        opacity: 0.72,
+        roughness: 0.92,
+        metalness: 0.0,
+        envMapIntensity: 0.04,
+        depthWrite: false,
+      });
+      cloudMesh = new THREE.Mesh(cloudGeo, cloudMat);
+      cloudMesh.name = `${data.id}Clouds`;
+      tiltGroup.add(cloudMesh);
+      disposables.geometries.push(cloudGeo);
+      disposables.materials.push(cloudMat);
+    }
+
+    // 5. Sun-direction aware Fresnel atmosphere glow rim
+    if (data.atmo) {
+      const atmoMesh = buildPlanetAtmosphere(data.radius, data.atmo, disposables);
+      atmoMesh.name = `${data.id}Atmosphere`;
+      orbitPivot.add(atmoMesh);
+    }
+
+    // 6. Planetary rings with analytic umbra shadow (Saturn & Uranus)
+    let ringUniforms = null;
+    if (data.ring) {
+      const ring = buildPlanetaryRing(data, ringTextures, disposables);
+      ring.uniforms.uPlanetPos.value.copy(orbitPivot.position);
+      tiltGroup.add(ring.mesh);
+      ringUniforms = ring.uniforms;
+    }
+
+    planets.push({
+      id: data.id,
+      name: data.name,
+      data,
+      orbit,
+      angle: data.angle,
+      orbitPivot,
+      tiltGroup,
+      spinMesh,
+      cloudMesh,
+      orbitLine,
+      ringUniforms,
+    });
+  }
+
+  return { planets, orbitsGroup };
+}
+
 // ─── Initialize Scene ────────────────────────────────────────
 function initSolarSystem() {
   const stageEl = document.getElementById('solar-stage');
@@ -707,6 +1254,9 @@ function initSolarSystem() {
   const pauseBtn = document.getElementById('pause-btn');
   const pauseIcon = document.getElementById('pause-icon');
   const pauseLabel = document.getElementById('pause-label');
+  const orbitsBtn = document.getElementById('orbits-btn');
+  const speedSlider = document.getElementById('speed-slider');
+  const speedVal = document.getElementById('speed-val');
   const dockWrap = document.getElementById('hud-dock-wrap');
   const dockToggle = document.getElementById('dock-toggle');
   const toggleCaret = document.getElementById('toggle-caret');
@@ -742,7 +1292,7 @@ function initSolarSystem() {
   pmremGenerator.dispose();
 
   const camera = new THREE.PerspectiveCamera(
-    48,
+    46,
     window.innerWidth / window.innerHeight,
     0.2,
     1800
@@ -768,12 +1318,12 @@ function initSolarSystem() {
   };
   const animatedUniforms = [];
 
-  // Lighting rig prepared for Stage 2 lit planets
+  // Lighting rig tuned for crisp sunlit daysides and subtle cool nightsides
   const lightingRig = new THREE.Group();
   lightingRig.name = 'lightingRig';
-  const sunLight = new THREE.PointLight(0xfff1d4, 2.8, 0, 0);
+  const sunLight = new THREE.PointLight(0xfff3dc, 3.2, 0, 0);
   sunLight.position.set(0, 0, 0);
-  const cosmicFill = new THREE.HemisphereLight(0x3f5f9e, 0x090e20, 0.28);
+  const cosmicFill = new THREE.HemisphereLight(0x4568ab, 0x080d1d, 0.22);
   lightingRig.add(sunLight, cosmicFill);
   scene.add(lightingRig);
 
@@ -785,10 +1335,13 @@ function initSolarSystem() {
   const { sunGroup, coreMesh, flareGroup } = buildSun(disposables, animatedUniforms);
   scene.add(sunGroup);
 
-  // Empty system anchor reserved for Stage 2 planets and orbital lines
+  // Stage 2: All 8 real-textured planets, rings, clouds, atmospheres & elliptical orbits
   const systemGroup = new THREE.Group();
   systemGroup.name = 'planetsAndOrbits';
   scene.add(systemGroup);
+
+  const maxAnisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+  const { planets, orbitsGroup } = buildSolarSystemPlanets(systemGroup, maxAnisotropy, disposables);
 
   // Pre-warm shaders on real GPUs to avoid first-frame stutter
   if (!isSoftwareGl) {
@@ -801,6 +1354,8 @@ function initSolarSystem() {
 
   let isPaused = prefersReducedMotion;
   let isResetting = false;
+  let showOrbits = true;
+  let speedMultiplier = speedSlider ? parseFloat(speedSlider.value) || 1.0 : 1.0;
   let dockCollapsed = false;
   let simTime = 0;
   let lastPerf = performance.now();
@@ -814,6 +1369,19 @@ function initSolarSystem() {
     pauseLabel.textContent = isPaused ? 'Play' : 'Pause';
   }
 
+  function syncOrbitsUi() {
+    orbitsGroup.visible = showOrbits;
+    if (orbitsBtn) {
+      orbitsBtn.setAttribute('aria-pressed', String(showOrbits));
+    }
+  }
+
+  function syncSpeedUi() {
+    if (speedVal) {
+      speedVal.textContent = `${speedMultiplier.toFixed(1)}\u00d7`;
+    }
+  }
+
   function syncDockUi() {
     if (!dockWrap || !dockToggle || !toggleCaret || !toggleLabel) return;
     dockWrap.classList.toggle('is-collapsed', dockCollapsed);
@@ -825,6 +1393,17 @@ function initSolarSystem() {
   function togglePause() {
     isPaused = !isPaused;
     syncPauseUi();
+  }
+
+  function toggleOrbits() {
+    showOrbits = !showOrbits;
+    syncOrbitsUi();
+  }
+
+  function onSpeedInput() {
+    if (!speedSlider) return;
+    speedMultiplier = Math.max(0.2, Math.min(4.0, parseFloat(speedSlider.value) || 1.0));
+    syncSpeedUi();
   }
 
   function triggerResetView() {
@@ -843,6 +1422,8 @@ function initSolarSystem() {
 
   resetBtn?.addEventListener('click', triggerResetView);
   pauseBtn?.addEventListener('click', togglePause);
+  orbitsBtn?.addEventListener('click', toggleOrbits);
+  speedSlider?.addEventListener('input', onSpeedInput);
   dockToggle?.addEventListener('click', toggleDock);
 
   function onKeyDown(e) {
@@ -850,6 +1431,8 @@ function initSolarSystem() {
     if (e.code === 'Space') {
       e.preventDefault();
       togglePause();
+    } else if (e.key === 'o' || e.key === 'O') {
+      toggleOrbits();
     } else if (e.key === 'r' || e.key === 'R') {
       triggerResetView();
     } else if (e.key === 'h' || e.key === 'H') {
@@ -874,6 +1457,8 @@ function initSolarSystem() {
 
   // Sync UI state initially
   syncPauseUi();
+  syncOrbitsUi();
+  syncSpeedUi();
   syncDockUi();
 
   // ─── Software-WebGL Paced Render Loop ──────────────────────
@@ -918,6 +1503,21 @@ function initSolarSystem() {
       flareGroup.rotation.y += dt * 0.025;
       // Whisper-gentle sky drift so space feels subtly alive
       skyGroup.rotation.y += dt * 0.0022;
+
+      // Advance all 8 planets along their inclined elliptical orbits
+      const scaledDt = dt * speedMultiplier;
+      for (let i = 0; i < planets.length; i++) {
+        const p = planets[i];
+        p.angle += p.data.orbitSpeed * scaledDt;
+        setOrbitPosition(p.orbit, p.angle, p.orbitPivot.position);
+        p.spinMesh.rotation.y += p.data.spinSpeed * scaledDt;
+        if (p.cloudMesh) {
+          p.cloudMesh.rotation.y += (p.data.spinSpeed * 1.24) * scaledDt;
+        }
+        if (p.ringUniforms) {
+          p.ringUniforms.uPlanetPos.value.copy(p.orbitPivot.position);
+        }
+      }
     }
 
     if (isResetting) {
@@ -957,6 +1557,11 @@ function initSolarSystem() {
     window.clearTimeout(frameId);
     window.removeEventListener('keydown', onKeyDown);
     window.removeEventListener('resize', onResize);
+    speedSlider?.removeEventListener('input', onSpeedInput);
+    orbitsBtn?.removeEventListener('click', toggleOrbits);
+    resetBtn?.removeEventListener('click', triggerResetView);
+    pauseBtn?.removeEventListener('click', togglePause);
+    dockToggle?.removeEventListener('click', toggleDock);
     controls.dispose();
     for (const g of disposables.geometries) g.dispose();
     for (const m of disposables.materials) m.dispose();

@@ -75,7 +75,7 @@
 <body>
 
   <!-- Hidden SEO H1 — page is a 3D canvas application -->
-  <h1 class="visually-hidden">Interactive Solar System — 3D View of Our Sun and Deep-Space Sky</h1>
+  <h1 class="visually-hidden">Interactive Solar System — 3D View of the Sun and All 8 Orbiting Planets</h1>
 
   <!-- Isolated WebGL Mount Container -->
   <div id="solar-stage" aria-label="Interactive 3D Solar System viewport"></div>
@@ -114,13 +114,26 @@
       <span id="toggle-label">Hide Controls</span>
     </button>
 
-    <div class="hud-dock" id="hud-dock" role="toolbar" aria-label="Solar System camera and motion controls">
+    <div class="hud-dock" id="hud-dock" role="toolbar" aria-label="Solar System camera, speed, and orbit controls">
       <div class="dock-stage">
-        <span class="stage-name">THE SUN</span>
-        <span class="stage-meta">G2V STAR &middot; DEEP SKY</span>
+        <span class="stage-name">SOLAR SYSTEM</span>
+        <span class="stage-meta">8 WORLDS &middot; REAL TEXTURES</span>
       </div>
 
       <span class="dock-divider" aria-hidden="true"></span>
+
+      <label class="speed-control" for="speed-slider" title="Adjust orbital speed">
+        <span class="speed-label">Speed</span>
+        <input type="range" id="speed-slider" min="0.2" max="4" step="0.1" value="1">
+        <span class="speed-val" id="speed-val">1.0&times;</span>
+      </label>
+
+      <span class="dock-divider" aria-hidden="true"></span>
+
+      <button type="button" class="dock-btn" id="orbits-btn" aria-pressed="true" title="Show or hide orbit lines (O)">
+        <span class="btn-icon" aria-hidden="true">&#9678;</span>
+        <span>Orbits</span>
+      </button>
 
       <button type="button" class="dock-btn" id="reset-btn" title="Reset camera to default overview (R)">
         <span class="btn-icon" aria-hidden="true">&#8634;</span>
