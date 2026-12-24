@@ -392,6 +392,29 @@ header {
   border-color: rgba(232, 234, 245, 0.12);
 }
 
+.body-label.is-system {
+  padding: 0.46rem 1.05rem;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.55rem;
+  letter-spacing: 0.28em;
+  color: #fff2c6;
+  background: rgba(6, 11, 24, 0.68);
+  border: 1px solid rgba(240, 192, 64, 0.42);
+  border-radius: 5px;
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.52);
+  text-shadow: 0 0 18px rgba(240, 192, 64, 0.32);
+}
+
+.body-label.is-system:hover {
+  color: #ffffff;
+  border-color: rgba(240, 192, 64, 0.78);
+  background: rgba(20, 26, 48, 0.85);
+}
+
+.body-label.is-system .label-dot {
+  display: none;
+}
+
 .body-label:focus-visible {
   outline: 2px solid var(--plasma);
   outline-offset: 2px;
@@ -551,6 +574,70 @@ header {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.info-moons {
+  margin-bottom: 0.95rem;
+}
+
+.info-moons[hidden] {
+  display: none;
+}
+
+.info-moons-label {
+  display: block;
+  font-size: 0.48rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(232, 234, 245, 0.48);
+  margin-bottom: 0.45rem;
+}
+
+.info-moons-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.moon-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem;
+  padding: 0.3rem 0.58rem;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.5rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(232, 234, 245, 0.84);
+  background: rgba(16, 26, 52, 0.72);
+  border: 1px solid rgba(232, 234, 245, 0.16);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.moon-chip:hover {
+  color: #ffffff;
+  border-color: rgba(79, 195, 247, 0.58);
+  background: rgba(24, 42, 82, 0.9);
+}
+
+.moon-chip.is-active {
+  color: var(--gold);
+  border-color: rgba(240, 192, 64, 0.65);
+  background: rgba(240, 192, 64, 0.14);
+}
+
+.moon-chip:focus-visible {
+  outline: 2px solid var(--plasma);
+  outline-offset: 2px;
+}
+
+.moon-chip-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
 }
 
 .info-actions {

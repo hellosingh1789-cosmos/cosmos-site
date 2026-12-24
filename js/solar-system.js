@@ -2,12 +2,14 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-// ─── Stage 2 Configuration ───────────────────────────────────
+// ─── Stage 3 Configuration (Realistic Spacing + Wide Zoom) ───
 const SUN_RADIUS = 4.2;
-const DEFAULT_CAM_POS = new THREE.Vector3(0, 38, 92);
+const DEFAULT_CAM_POS = new THREE.Vector3(0, 74, 198);
 const DEFAULT_TARGET = new THREE.Vector3(0, 0, 0);
 const MIN_ZOOM_DIST = 9.8;
-const MAX_ZOOM_DIST = 240;
+const MAX_ZOOM_DIST = 480;
+const SYSTEM_LABEL_FADE_START = 265;
+const SYSTEM_LABEL_FADE_END = 335;
 const MILKY_WAY_TILT_X = THREE.MathUtils.degToRad(34);
 const MILKY_WAY_TILT_Z = THREE.MathUtils.degToRad(-18);
 
@@ -49,7 +51,7 @@ const PLANET_DATA = [
     focusDist: 3.1,
     texture: 'textures/mercury.jpg',
     radius: 0.42,
-    a: 9.5,
+    a: 10.2,
     ecc: 0.06,
     incDeg: 3.4,
     ascNodeDeg: 48,
@@ -78,12 +80,12 @@ const PLANET_DATA = [
     focusDist: 4.1,
     texture: 'textures/venus.jpg',
     radius: 0.78,
-    a: 13.8,
+    a: 14.0,
     ecc: 0.01,
     incDeg: 1.8,
     ascNodeDeg: 76,
     tiltDeg: 177.4,
-    orbitSpeed: 0.41,
+    orbitSpeed: 0.40,
     spinSpeed: -0.025,
     angle: 2.35,
     orbitColor: '#f0cb8b',
@@ -108,12 +110,12 @@ const PLANET_DATA = [
     texture: 'textures/earth.jpg',
     cloudsTexture: 'textures/earth_clouds.jpg',
     radius: 0.84,
-    a: 18.8,
+    a: 18.2,
     ecc: 0.017,
     incDeg: 0.0,
     ascNodeDeg: 0,
     tiltDeg: 23.4,
-    orbitSpeed: 0.31,
+    orbitSpeed: 0.30,
     spinSpeed: 0.36,
     angle: -0.62,
     orbitColor: '#68c4ff',
@@ -158,12 +160,12 @@ const PLANET_DATA = [
     focusDist: 3.6,
     texture: 'textures/mars.jpg',
     radius: 0.58,
-    a: 24.0,
+    a: 24.4,
     ecc: 0.045,
     incDeg: 1.85,
     ascNodeDeg: 129,
     tiltDeg: 25.2,
-    orbitSpeed: 0.24,
+    orbitSpeed: 0.22,
     spinSpeed: 0.34,
     angle: 1.25,
     orbitColor: '#df7c52',
@@ -228,12 +230,12 @@ const PLANET_DATA = [
     focusDist: 12.2,
     texture: 'textures/jupiter.jpg',
     radius: 2.45,
-    a: 34.5,
+    a: 48.0,
     ecc: 0.025,
     incDeg: 1.3,
     ascNodeDeg: 100,
     tiltDeg: 3.1,
-    orbitSpeed: 0.125,
+    orbitSpeed: 0.105,
     spinSpeed: 0.72,
     angle: -2.18,
     orbitColor: '#d8b48b',
@@ -338,12 +340,12 @@ const PLANET_DATA = [
     focusDist: 14.5,
     texture: 'textures/saturn.jpg',
     radius: 2.05,
-    a: 47.0,
+    a: 72.0,
     ecc: 0.028,
     incDeg: 2.48,
     ascNodeDeg: 113,
     tiltDeg: 26.7,
-    orbitSpeed: 0.088,
+    orbitSpeed: 0.068,
     spinSpeed: 0.66,
     angle: 0.52,
     orbitColor: '#e7d2a4',
@@ -408,12 +410,12 @@ const PLANET_DATA = [
     focusDist: 7.8,
     texture: 'textures/uranus.jpg',
     radius: 1.32,
-    a: 59.5,
+    a: 106.0,
     ecc: 0.02,
     incDeg: 0.77,
     ascNodeDeg: 74,
     tiltDeg: 97.8,
-    orbitSpeed: 0.061,
+    orbitSpeed: 0.042,
     spinSpeed: -0.44,
     angle: 2.65,
     orbitColor: '#9de6f0',
@@ -458,12 +460,12 @@ const PLANET_DATA = [
     focusDist: 7.0,
     texture: 'textures/neptune.jpg',
     radius: 1.28,
-    a: 70.5,
+    a: 136.0,
     ecc: 0.009,
     incDeg: 1.77,
     ascNodeDeg: 131,
     tiltDeg: 28.3,
-    orbitSpeed: 0.046,
+    orbitSpeed: 0.030,
     spinSpeed: 0.46,
     angle: -1.25,
     orbitColor: '#5d9aff',
@@ -672,7 +674,7 @@ function buildDeepSpaceSky(disposables, starTimeUniforms) {
   skyGroup.name = 'deepSpaceSky';
 
   // 1. Inverted celestial dome with subtle tilted Milky Way band & dust lanes
-  const mwGeo = new THREE.SphereGeometry(720, 48, 36);
+  const mwGeo = new THREE.SphereGeometry(1150, 48, 36);
   const mwMat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
@@ -872,8 +874,8 @@ function buildDeepSpaceSky(disposables, starTimeUniforms) {
     name: 'spectralStarfield',
     count: 7200,
     seed: 20261224,
-    minRadius: 310,
-    maxRadius: 650,
+    minRadius: 560,
+    maxRadius: 1040,
     bandBias: 0.54,
     sizeMin: 1.05,
     sizeMax: 4.3,
@@ -886,8 +888,8 @@ function buildDeepSpaceSky(disposables, starTimeUniforms) {
     name: 'milkyWayDustStars',
     count: 2800,
     seed: 9876543,
-    minRadius: 360,
-    maxRadius: 680,
+    minRadius: 620,
+    maxRadius: 1080,
     bandBias: 0.96,
     sizeMin: 0.75,
     sizeMax: 1.9,
@@ -904,7 +906,7 @@ function buildDeepSpaceSky(disposables, starTimeUniforms) {
     const theta = heroRand() * Math.PI * 2;
     const y = (heroRand() * 2 - 1) * 0.78;
     const rHoriz = Math.sqrt(Math.max(0, 1 - y * y));
-    const dist = 420 + heroRand() * 140;
+    const dist = 660 + heroRand() * 260;
     const mat = new THREE.SpriteMaterial({
       map: heroTex,
       color: heroColors[i % heroColors.length],
@@ -1756,7 +1758,7 @@ function buildSolarSystemPlanets(systemGroup, maxAnisotropy, disposables) {
         mPivot.add(tAtmo);
       }
 
-      const mHitGeo = new THREE.SphereGeometry(Math.max(mData.radius * 2.1, 0.34), 10, 8);
+      const mHitGeo = new THREE.SphereGeometry(Math.max(mData.radius * 2.5, 0.42), 10, 8);
       const mHitMesh = new THREE.Mesh(mHitGeo, hitMat);
       mHitMesh.name = `${mData.id}Hit`;
       mHitMesh.userData.bodyId = mData.id;
@@ -1832,6 +1834,9 @@ function initSolarSystem() {
   const infoTitle = document.getElementById('info-title');
   const infoDesc = document.getElementById('info-desc');
   const infoStats = document.getElementById('info-stats');
+  const infoMoons = document.getElementById('info-moons');
+  const infoMoonsLabel = document.getElementById('info-moons-label');
+  const infoMoonsList = document.getElementById('info-moons-list');
   const infoCta = document.getElementById('info-cta');
   const infoParentBtn = document.getElementById('info-parent-btn');
   const infoStepper = document.getElementById('info-stepper');
@@ -1884,7 +1889,7 @@ function initSolarSystem() {
     46,
     window.innerWidth / window.innerHeight,
     0.2,
-    1800
+    2600
   );
   camera.position.copy(DEFAULT_CAM_POS);
 
@@ -2012,6 +2017,25 @@ function initSolarSystem() {
     }
   }
 
+  // Ultimate macro label shown when zoomed far out beyond the outer system
+  let systemLabelEl = null;
+  let lastSystemLabelOpacity = -1;
+  const onSystemLabelClick = (e) => {
+    e.stopPropagation();
+    clearSelection({ resetCamera: true });
+  };
+  if (labelsLayer) {
+    systemLabelEl = document.createElement('button');
+    systemLabelEl.type = 'button';
+    systemLabelEl.className = 'body-label is-system';
+    systemLabelEl.setAttribute('aria-label', 'Zoom in to The Solar System overview');
+    systemLabelEl.textContent = 'The Solar System';
+    systemLabelEl.style.opacity = '0';
+    systemLabelEl.style.pointerEvents = 'none';
+    systemLabelEl.addEventListener('click', onSystemLabelClick);
+    labelsLayer.appendChild(systemLabelEl);
+  }
+
   // Pre-warm shaders on real GPUs to avoid first-frame stutter
   if (!isSoftwareGl) {
     renderer.compile(scene, camera);
@@ -2113,6 +2137,44 @@ function initSolarSystem() {
         ddEl.textContent = s.value;
         wrap.append(dtEl, ddEl);
         infoStats.appendChild(wrap);
+      }
+    }
+    if (infoMoons && infoMoonsList && infoMoonsLabel) {
+      let moonGroup = [];
+      if (body.kind === 'planet' && body.moons && body.moons.length) {
+        moonGroup = body.moons;
+        infoMoonsLabel.textContent = moonGroup.length === 1 ? 'Moon' : 'Major Moons';
+      } else if (body.kind === 'moon' && body.parentId) {
+        const parent = bodyById.get(body.parentId);
+        if (parent && parent.moons && parent.moons.length) {
+          moonGroup = parent.moons;
+          infoMoonsLabel.textContent = `${parent.name} Moons`;
+        }
+      }
+
+      infoMoonsList.replaceChildren();
+      if (moonGroup.length) {
+        infoMoons.hidden = false;
+        for (const m of moonGroup) {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'moon-chip';
+          if (body.id === m.id) chip.classList.add('is-active');
+          chip.setAttribute('aria-label', `Focus ${m.name}`);
+
+          const dot = document.createElement('span');
+          dot.className = 'moon-chip-dot';
+          dot.style.backgroundColor = m.accent;
+
+          const nameSpan = document.createElement('span');
+          nameSpan.textContent = m.name;
+
+          chip.append(dot, nameSpan);
+          chip.addEventListener('click', () => selectBody(m));
+          infoMoonsList.appendChild(chip);
+        }
+      } else {
+        infoMoons.hidden = true;
       }
     }
     if (infoParentBtn) {
@@ -2374,6 +2436,38 @@ function initSolarSystem() {
     const halfW = viewWidth * 0.5;
     const halfH = viewHeight * 0.5;
 
+    // Cross-fade individual labels out into "The Solar System" ultimate label when zoomed far out
+    const originDist = camera.position.length();
+    const systemFade = THREE.MathUtils.clamp(
+      (originDist - SYSTEM_LABEL_FADE_START) / (SYSTEM_LABEL_FADE_END - SYSTEM_LABEL_FADE_START),
+      0,
+      1
+    );
+    const individualFade = selectedBody ? 1 : 1 - systemFade;
+
+    if (systemLabelEl) {
+      const sysAlpha = selectedBody ? 0 : systemFade;
+      _tempProj.set(0, 0, 0).project(camera);
+      const inFront = _tempProj.z >= -1 && _tempProj.z <= 1;
+      const sx = _tempProj.x * halfW + halfW;
+      const sy = -_tempProj.y * halfH + halfH;
+      const roundedSys = Math.round(sysAlpha * 50) / 50;
+      if (!inFront || roundedSys < 0.04) {
+        if (lastSystemLabelOpacity !== 0) {
+          systemLabelEl.style.opacity = '0';
+          systemLabelEl.style.pointerEvents = 'none';
+          lastSystemLabelOpacity = 0;
+        }
+      } else {
+        systemLabelEl.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -50%)`;
+        if (roundedSys !== lastSystemLabelOpacity) {
+          systemLabelEl.style.opacity = String(roundedSys);
+          systemLabelEl.style.pointerEvents = roundedSys > 0.35 ? 'auto' : 'none';
+          lastSystemLabelOpacity = roundedSys;
+        }
+      }
+    }
+
     for (let i = 0; i < labelEntries.length; i++) {
       const entry = labelEntries[i];
       const body = entry.body;
@@ -2393,11 +2487,15 @@ function initSolarSystem() {
         const showDist = parent ? parent.focusDist * 2.8 : 16;
         alpha = isFamilyFocused
           ? 0.94
-          : THREE.MathUtils.clamp(1 - (distToParent - parent.focusDist * 1.05) / showDist, 0, 1) * 0.88;
+          : parent
+            ? THREE.MathUtils.clamp(1 - (distToParent - parent.focusDist * 1.05) / showDist, 0, 1) * 0.88
+            : 0;
       }
 
       if (selectedBody && selectedBody.id === body.id) {
         alpha = 1.0;
+      } else {
+        alpha *= individualFade;
       }
 
       _tempProj.project(camera);
@@ -2580,6 +2678,7 @@ function initSolarSystem() {
     prevPlanetBtn?.removeEventListener('click', onPrevPlanet);
     nextPlanetBtn?.removeEventListener('click', onNextPlanet);
     for (const cleanup of labelCleanup) cleanup();
+    systemLabelEl?.removeEventListener('click', onSystemLabelClick);
     controls.dispose();
     for (const g of disposables.geometries) g.dispose();
     for (const m of disposables.materials) m.dispose();
