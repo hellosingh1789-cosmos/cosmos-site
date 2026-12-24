@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="bgGlow" cx="38%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#14295e"/>
+      <stop offset="55%" stop-color="#070d20"/>
+      <stop offset="100%" stop-color="#02030a"/>
+    </radialGradient>
+    <radialGradient id="planetGrad" cx="34%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#fff0a8"/>
+      <stop offset="38%" stop-color="#f0c040"/>
+      <stop offset="82%" stop-color="#b87816"/>
+      <stop offset="100%" stop-color="#5e3606"/>
+    </radialGradient>
+    <linearGradient id="ringGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2a8bc4"/>
+      <stop offset="50%" stop-color="#4fc3f7"/>
+      <stop offset="100%" stop-color="#b3e8ff"/>
+    </linearGradient>
+    <clipPath id="badgeClip">
+      <rect width="64" height="64" rx="14"/>
+    </clipPath>
+    <clipPath id="planetGapClip">
+      <circle cx="32" cy="34" r="14.2"/>
+    </clipPath>
+    <clipPath id="frontRingClip">
+      <rect x="-10" y="34" width="84" height="40"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#badgeClip)">
+    <!-- Deep cosmic background -->
+    <rect width="64" height="64" fill="url(#bgGlow)"/>
+
+    <!-- Subtle background stars -->
+    <circle cx="13" cy="14" r="1.15" fill="#e8eaf5" opacity="0.72"/>
+    <circle cx="52" cy="51" r="1.2" fill="#e8eaf5" opacity="0.58"/>
+    <circle cx="10.5" cy="53" r="0.95" fill="#4fc3f7" opacity="0.72"/>
+
+    <!-- Top-right crisp four-point star sparkle with clean spacing -->
+    <path d="M49.5 7.5 L50.8 11.4 L54.7 12.7 L50.8 14.0 L49.5 17.9 L48.2 14.0 L44.3 12.7 L48.2 11.4 Z" fill="#fff6d6"/>
+
+    <!-- Tilted ringed planet -->
+    <g transform="rotate(-24 32 34)">
+      <!-- Full seamless orbital ring behind the planet -->
+      <ellipse cx="32" cy="34" rx="24.5" ry="7.6" fill="none" stroke="url(#ringGrad)" stroke-width="4.4"/>
+
+      <!-- Planet sphere -->
+      <circle cx="32" cy="34" r="14.2" fill="url(#planetGrad)"/>
+
+      <!-- Subtle shadow side on planet for 3D depth -->
+      <path d="M32 19.8 A14.2 14.2 0 0 1 32 48.2 A10.5 14.2 0 0 0 32 19.8 Z" fill="#2c1704" opacity="0.32"/>
+
+      <!-- Dark separation cutout ONLY where front ring crosses the planet -->
+      <g clip-path="url(#frontRingClip)">
+        <g clip-path="url(#planetGapClip)">
+          <ellipse cx="32" cy="34" rx="24.5" ry="7.6" fill="none" stroke="#060b1c" stroke-width="7.6"/>
+        </g>
+        <!-- Front half of seamless ring matching the full ring exactly -->
+        <ellipse cx="32" cy="34" rx="24.5" ry="7.6" fill="none" stroke="url(#ringGrad)" stroke-width="4.4"/>
+      </g>
+    </g>
+
+    <!-- Subtle thin inner rim so badge reads crisply on dark tabs -->
+    <rect x="0.5" y="0.5" width="63" height="63" rx="13.5" fill="none" stroke="#4fc3f7" stroke-width="1" opacity="0.26"/>
+  </g>
+</svg>
