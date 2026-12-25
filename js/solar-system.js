@@ -2,14 +2,28 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-// ─── Stage 3 Configuration (Realistic Spacing + Wide Zoom) ───
+// ─── Stage 3 Configuration (Visual & True AU Scale Modes) ───
 const SUN_RADIUS = 4.2;
-const DEFAULT_CAM_POS = new THREE.Vector3(0, 74, 198);
-const DEFAULT_TARGET = new THREE.Vector3(0, 0, 0);
+const TRUE_AU_BASE = 5.5;
+const TRUE_AU_UNIT = 8.6;
 const MIN_ZOOM_DIST = 9.8;
-const MAX_ZOOM_DIST = 480;
-const SYSTEM_LABEL_FADE_START = 265;
-const SYSTEM_LABEL_FADE_END = 335;
+const DEFAULT_TARGET = new THREE.Vector3(0, 0, 0);
+const SCALE_PRESETS = {
+  visual: {
+    meta: 'VISUAL SCALE',
+    camPos: new THREE.Vector3(0, 74, 198),
+    maxZoom: 480,
+    fadeStart: 265,
+    fadeEnd: 335,
+  },
+  true: {
+    meta: 'TRUE AU SCALE',
+    camPos: new THREE.Vector3(0, 148, 372),
+    maxZoom: 760,
+    fadeStart: 470,
+    fadeEnd: 590,
+  },
+};
 const MILKY_WAY_TILT_X = THREE.MathUtils.degToRad(34);
 const MILKY_WAY_TILT_Z = THREE.MathUtils.degToRad(-18);
 
@@ -24,6 +38,8 @@ const SUN_META = {
   ctaLabel: 'Explore Solar System Guide',
   description:
     'A blazing sphere of hot plasma containing 99.86% of the Solar System’s mass. Its gravity binds every planet and moon in orbit while nuclear fusion in its core lights the cosmos.',
+  summary:
+    'Takeaway: Roughly 1.3 million Earths could fit inside the Sun, and its light takes about 8 minutes to reach us.',
   stats: [
     { label: 'Diameter', value: '1.39M km' },
     { label: 'Surface', value: '5,500 °C' },
@@ -43,6 +59,8 @@ const PLANET_DATA = [
     href: 'mercury.html',
     description:
       'The smallest and innermost planet, scarred by ancient impact craters and racing around the Sun every 88 Earth days. Without a thick atmosphere, temperatures swing violently between day and night.',
+    summary:
+      'Takeaway: A solar day on Mercury lasts 176 Earth days—twice as long as its entire year!',
     stats: [
       { label: 'Distance', value: '0.39 AU' },
       { label: 'Year', value: '88 days' },
@@ -51,6 +69,7 @@ const PLANET_DATA = [
     focusDist: 3.1,
     texture: 'textures/mercury.jpg',
     radius: 0.42,
+    au: 0.39,
     a: 10.2,
     ecc: 0.06,
     incDeg: 3.4,
@@ -72,6 +91,8 @@ const PLANET_DATA = [
     href: 'venus.html',
     description:
       'Shrouded in thick sulfuric-acid clouds, Venus spins backward and traps intense heat in a runaway greenhouse effect. Its crushing surface is hotter than Mercury despite orbiting farther out.',
+    summary:
+      'Takeaway: Venus rotates backward so slowly that the Sun rises in the west and sets in the east.',
     stats: [
       { label: 'Distance', value: '0.72 AU' },
       { label: 'Year', value: '225 days' },
@@ -80,6 +101,7 @@ const PLANET_DATA = [
     focusDist: 4.1,
     texture: 'textures/venus.jpg',
     radius: 0.78,
+    au: 0.72,
     a: 14.0,
     ecc: 0.01,
     incDeg: 1.8,
@@ -101,6 +123,8 @@ const PLANET_DATA = [
     href: 'earth.html',
     description:
       'Our home world and the only known planet teeming with life, shielded by a protective magnetic field and nitrogen-oxygen atmosphere. Liquid oceans cover over 70% of its dynamic crust.',
+    summary:
+      'Takeaway: Earth sits in the “habitable zone,” where water remains liquid across oceans, clouds, and ice caps.',
     stats: [
       { label: 'Distance', value: '1.00 AU' },
       { label: 'Year', value: '365.2 days' },
@@ -110,6 +134,7 @@ const PLANET_DATA = [
     texture: 'textures/earth.jpg',
     cloudsTexture: 'textures/earth_clouds.jpg',
     radius: 0.84,
+    au: 1.0,
     a: 18.2,
     ecc: 0.017,
     incDeg: 0.0,
@@ -152,6 +177,8 @@ const PLANET_DATA = [
     href: 'mars.html',
     description:
       'Known as the Red Planet for its iron-oxide dust, Mars hosts Olympus Mons—the largest volcano in the Solar System—and deep ancient river valleys hinting at a wetter, warmer past.',
+    summary:
+      'Takeaway: Olympus Mons stands nearly three times taller than Mount Everest.',
     stats: [
       { label: 'Distance', value: '1.52 AU' },
       { label: 'Year', value: '687 days' },
@@ -160,6 +187,7 @@ const PLANET_DATA = [
     focusDist: 3.6,
     texture: 'textures/mars.jpg',
     radius: 0.58,
+    au: 1.52,
     a: 24.4,
     ecc: 0.045,
     incDeg: 1.85,
@@ -222,6 +250,8 @@ const PLANET_DATA = [
     href: 'jupiter.html',
     description:
       'The colossal king of the Solar System, more massive than all other planets combined. Swirling cloud bands and the centuries-old Great Red Spot rage atop its deep hydrogen-helium interior.',
+    summary:
+      'Takeaway: Jupiter spins faster than any other planet, completing a full day in under 10 hours.',
     stats: [
       { label: 'Distance', value: '5.20 AU' },
       { label: 'Year', value: '11.9 yrs' },
@@ -230,6 +260,7 @@ const PLANET_DATA = [
     focusDist: 12.2,
     texture: 'textures/jupiter.jpg',
     radius: 2.45,
+    au: 5.2,
     a: 48.0,
     ecc: 0.025,
     incDeg: 1.3,
@@ -332,6 +363,8 @@ const PLANET_DATA = [
     href: 'saturn.html',
     description:
       'Crowned by the Solar System’s most dazzling ring system of water ice and rocky particles, Saturn is a golden gas giant so light its average density is lower than liquid water.',
+    summary:
+      'Takeaway: Saturn’s main rings span 282,000 km wide yet are often thinner than a football field.',
     stats: [
       { label: 'Distance', value: '9.58 AU' },
       { label: 'Year', value: '29.5 yrs' },
@@ -340,6 +373,7 @@ const PLANET_DATA = [
     focusDist: 14.5,
     texture: 'textures/saturn.jpg',
     radius: 2.05,
+    au: 9.58,
     a: 72.0,
     ecc: 0.028,
     incDeg: 2.48,
@@ -402,6 +436,8 @@ const PLANET_DATA = [
     href: 'uranus.html',
     description:
       'An aquamarine ice giant tilted nearly sideways at 98°, rolling around the Sun with delicate vertical rings. Atmospheric methane absorbs red light, giving Uranus its serene cyan hue.',
+    summary:
+      'Takeaway: Its extreme tilt causes each pole to experience 42 continuous years of sunlight followed by darkness.',
     stats: [
       { label: 'Distance', value: '19.2 AU' },
       { label: 'Year', value: '84 yrs' },
@@ -410,6 +446,7 @@ const PLANET_DATA = [
     focusDist: 7.8,
     texture: 'textures/uranus.jpg',
     radius: 1.32,
+    au: 19.2,
     a: 106.0,
     ecc: 0.02,
     incDeg: 0.77,
@@ -452,6 +489,8 @@ const PLANET_DATA = [
     href: 'neptune.html',
     description:
       'The farthest major planet from the Sun, whipped by supersonic winds reaching over 2,100 km/h. High-altitude methane cirrus streaks drift across its deep sapphire atmosphere.',
+    summary:
+      'Takeaway: Neptune was the first planet ever discovered using mathematics before being seen through a telescope.',
     stats: [
       { label: 'Distance', value: '30.1 AU' },
       { label: 'Year', value: '165 yrs' },
@@ -460,6 +499,7 @@ const PLANET_DATA = [
     focusDist: 7.0,
     texture: 'textures/neptune.jpg',
     radius: 1.28,
+    au: 30.05,
     a: 136.0,
     ecc: 0.009,
     incDeg: 1.77,
@@ -674,7 +714,7 @@ function buildDeepSpaceSky(disposables, starTimeUniforms) {
   skyGroup.name = 'deepSpaceSky';
 
   // 1. Inverted celestial dome with subtle tilted Milky Way band & dust lanes
-  const mwGeo = new THREE.SphereGeometry(1150, 48, 36);
+  const mwGeo = new THREE.SphereGeometry(1550, 48, 36);
   const mwMat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
@@ -874,8 +914,8 @@ function buildDeepSpaceSky(disposables, starTimeUniforms) {
     name: 'spectralStarfield',
     count: 7200,
     seed: 20261224,
-    minRadius: 560,
-    maxRadius: 1040,
+    minRadius: 840,
+    maxRadius: 1420,
     bandBias: 0.54,
     sizeMin: 1.05,
     sizeMax: 4.3,
@@ -888,8 +928,8 @@ function buildDeepSpaceSky(disposables, starTimeUniforms) {
     name: 'milkyWayDustStars',
     count: 2800,
     seed: 9876543,
-    minRadius: 620,
-    maxRadius: 1080,
+    minRadius: 900,
+    maxRadius: 1480,
     bandBias: 0.96,
     sizeMin: 0.75,
     sizeMax: 1.9,
@@ -906,7 +946,7 @@ function buildDeepSpaceSky(disposables, starTimeUniforms) {
     const theta = heroRand() * Math.PI * 2;
     const y = (heroRand() * 2 - 1) * 0.78;
     const rHoriz = Math.sqrt(Math.max(0, 1 - y * y));
-    const dist = 660 + heroRand() * 260;
+    const dist = 960 + heroRand() * 360;
     const mat = new THREE.SpriteMaterial({
       map: heroTex,
       color: heroColors[i % heroColors.length],
@@ -1800,12 +1840,16 @@ function buildSolarSystemPlanets(systemGroup, maxAnisotropy, disposables) {
       href: data.href,
       ctaLabel: `Explore ${data.name} Page`,
       description: data.description,
+      summary: data.summary || '',
       stats: data.stats,
       radius: data.radius,
       focusDist: data.focusDist,
       labelLift: data.radius + (data.ring ? 1.15 : 0.65),
       data,
+      visualA: data.a,
+      trueA: TRUE_AU_BASE + data.au * TRUE_AU_UNIT,
       orbit,
+      orbitGeo,
       angle: data.angle,
       orbitPivot,
       tiltGroup,
@@ -1837,12 +1881,17 @@ function initSolarSystem() {
   const infoMoons = document.getElementById('info-moons');
   const infoMoonsLabel = document.getElementById('info-moons-label');
   const infoMoonsList = document.getElementById('info-moons-list');
+  const infoBlurb = document.getElementById('info-blurb');
   const infoCta = document.getElementById('info-cta');
   const infoParentBtn = document.getElementById('info-parent-btn');
   const infoStepper = document.getElementById('info-stepper');
   const prevPlanetBtn = document.getElementById('prev-planet-btn');
   const nextPlanetBtn = document.getElementById('next-planet-btn');
   const stepIndexEl = document.getElementById('step-index');
+  const headerHint = document.getElementById('header-hint');
+  const stageMeta = document.getElementById('stage-meta');
+  const scaleBtn = document.getElementById('scale-btn');
+  const scaleLabel = document.getElementById('scale-label');
   const labelsBtn = document.getElementById('labels-btn');
   const resetBtn = document.getElementById('reset-btn');
   const pauseBtn = document.getElementById('pause-btn');
@@ -1858,16 +1907,31 @@ function initSolarSystem() {
 
   if (!stageEl) return;
 
+  function showWebglFallback() {
+    document.body.classList.add('webgl-unavailable');
+    if (fallbackEl) fallbackEl.hidden = false;
+    if (dockWrap) dockWrap.hidden = true;
+    if (labelsLayer) labelsLayer.hidden = true;
+    if (infoCard) infoCard.hidden = true;
+    if (headerHint) headerHint.hidden = true;
+  }
+
   const { supported, isSoftwareGl } = detectSoftwareGl();
   if (!supported) {
-    if (fallbackEl) fallbackEl.hidden = false;
+    showWebglFallback();
     return;
   }
 
-  const renderer = new THREE.WebGLRenderer({
-    antialias: !isSoftwareGl,
-    powerPreference: 'high-performance',
-  });
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      antialias: !isSoftwareGl,
+      powerPreference: 'high-performance',
+    });
+  } catch {
+    showWebglFallback();
+    return;
+  }
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
@@ -1875,6 +1939,12 @@ function initSolarSystem() {
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setClearColor(0x02030a, 1);
   stageEl.appendChild(renderer.domElement);
+
+  const onContextLost = (e) => {
+    e.preventDefault();
+    showWebglFallback();
+  };
+  renderer.domElement.addEventListener('webglcontextlost', onContextLost, false);
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x02030a);
@@ -1889,9 +1959,9 @@ function initSolarSystem() {
     46,
     window.innerWidth / window.innerHeight,
     0.2,
-    2600
+    3600
   );
-  camera.position.copy(DEFAULT_CAM_POS);
+  camera.position.copy(SCALE_PRESETS.visual.camPos);
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.target.copy(DEFAULT_TARGET);
@@ -1899,7 +1969,7 @@ function initSolarSystem() {
   controls.dampingFactor = 0.06;
   controls.enablePan = false;
   controls.minDistance = MIN_ZOOM_DIST;
-  controls.maxDistance = MAX_ZOOM_DIST;
+  controls.maxDistance = SCALE_PRESETS.visual.maxZoom;
   controls.rotateSpeed = 0.72;
   controls.zoomSpeed = 0.92;
   controls.update();
@@ -2050,8 +2120,10 @@ function initSolarSystem() {
   let isFocusing = false;
   let showOrbits = true;
   let showLabels = true;
+  let scaleMode = 'visual';
+  let isScalingOrbits = false;
   let speedMultiplier = speedSlider ? parseFloat(speedSlider.value) || 1.0 : 1.0;
-  let dockCollapsed = false;
+  let dockCollapsed = window.innerWidth <= 720;
   let selectedBody = null;
   let hoveredBody = null;
   let simTime = 0;
@@ -2064,6 +2136,46 @@ function initSolarSystem() {
   let viewWidth = window.innerWidth;
   let viewHeight = window.innerHeight;
   const focusOffset = new THREE.Vector3();
+  const touchQuery = window.matchMedia ? window.matchMedia('(pointer: coarse)') : null;
+
+  function activePreset() {
+    return SCALE_PRESETS[scaleMode];
+  }
+
+  function syncHeaderHint() {
+    if (!headerHint) return;
+    const isTouch = Boolean((touchQuery && touchQuery.matches) || navigator.maxTouchPoints > 0);
+    headerHint.textContent = isTouch
+      ? 'Tap any world \u00b7 Drag to orbit \u00b7 Pinch to zoom'
+      : 'Click any world \u00b7 Drag to orbit \u00b7 Scroll to zoom';
+  }
+
+  function syncScaleUi() {
+    const isTrue = scaleMode === 'true';
+    const preset = activePreset();
+    controls.maxDistance = preset.maxZoom;
+    if (scaleBtn) {
+      scaleBtn.setAttribute('aria-pressed', String(isTrue));
+    }
+    if (scaleLabel) {
+      scaleLabel.textContent = isTrue ? 'Visual Scale' : 'True Scale';
+    }
+    if (stageMeta) {
+      stageMeta.textContent = `${preset.meta} \u00b7 8 WORLDS \u00b7 11 MOONS`;
+    }
+  }
+
+  function rebuildOrbitLine(planet) {
+    const attr = planet.orbitGeo.attributes.position;
+    const count = attr.count;
+    for (let i = 0; i < count; i++) {
+      const th = (i / count) * Math.PI * 2;
+      setOrbitPosition(planet.orbit, th, _tempVec);
+      attr.setXYZ(i, _tempVec.x, _tempVec.y, _tempVec.z);
+    }
+    attr.needsUpdate = true;
+    planet.orbitGeo.computeBoundingSphere();
+  }
 
   function syncPauseUi() {
     if (!pauseBtn || !pauseIcon || !pauseLabel) return;
@@ -2120,6 +2232,14 @@ function initSolarSystem() {
     if (infoSwatch) infoSwatch.style.backgroundColor = body.accent;
     if (infoTitle) infoTitle.textContent = body.name;
     if (infoDesc) infoDesc.textContent = body.description;
+    if (infoBlurb) {
+      if (body.summary) {
+        infoBlurb.textContent = body.summary;
+        infoBlurb.hidden = false;
+      } else {
+        infoBlurb.hidden = true;
+      }
+    }
     if (infoCta) {
       infoCta.href = body.href;
       infoCta.textContent = `${body.ctaLabel} \u2197`;
@@ -2262,6 +2382,16 @@ function initSolarSystem() {
     selectBody(planets[nextIdx]);
   }
 
+  function toggleScaleMode() {
+    scaleMode = scaleMode === 'visual' ? 'true' : 'visual';
+    isScalingOrbits = true;
+    syncScaleUi();
+    // Glide overview camera smoothly to frame the newly chosen scale if no body is selected
+    if (!selectedBody) {
+      isResetting = true;
+    }
+  }
+
   function togglePause() {
     isPaused = !isPaused;
     syncPauseUi();
@@ -2356,6 +2486,7 @@ function initSolarSystem() {
   renderer.domElement.addEventListener('pointermove', onPointerMove);
   renderer.domElement.addEventListener('pointerup', onPointerUp);
 
+  scaleBtn?.addEventListener('click', toggleScaleMode);
   labelsBtn?.addEventListener('click', toggleLabels);
   resetBtn?.addEventListener('click', triggerResetView);
   pauseBtn?.addEventListener('click', togglePause);
@@ -2366,12 +2497,15 @@ function initSolarSystem() {
   infoParentBtn?.addEventListener('click', onFocusParent);
   prevPlanetBtn?.addEventListener('click', onPrevPlanet);
   nextPlanetBtn?.addEventListener('click', onNextPlanet);
+  touchQuery?.addEventListener('change', syncHeaderHint);
 
   function onKeyDown(e) {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
     if (e.code === 'Space') {
       e.preventDefault();
       togglePause();
+    } else if (e.key === 's' || e.key === 'S') {
+      toggleScaleMode();
     } else if (e.key === 'l' || e.key === 'L') {
       toggleLabels();
     } else if (e.key === 'o' || e.key === 'O') {
@@ -2405,6 +2539,8 @@ function initSolarSystem() {
   window.addEventListener('resize', onResize, { passive: true });
 
   // Sync UI state initially
+  syncHeaderHint();
+  syncScaleUi();
   syncPauseUi();
   syncLabelsUi();
   syncOrbitsUi();
@@ -2437,9 +2573,10 @@ function initSolarSystem() {
     const halfH = viewHeight * 0.5;
 
     // Cross-fade individual labels out into "The Solar System" ultimate label when zoomed far out
+    const preset = activePreset();
     const originDist = camera.position.length();
     const systemFade = THREE.MathUtils.clamp(
-      (originDist - SYSTEM_LABEL_FADE_START) / (SYSTEM_LABEL_FADE_END - SYSTEM_LABEL_FADE_START),
+      (originDist - preset.fadeStart) / (preset.fadeEnd - preset.fadeStart),
       0,
       1
     );
@@ -2598,6 +2735,31 @@ function initSolarSystem() {
       scene.updateMatrixWorld(true);
     }
 
+    // Smoothly transition semi-major axes when toggling Visual Scale <-> True AU Scale
+    if (isScalingOrbits) {
+      let stillMoving = false;
+      for (let i = 0; i < planets.length; i++) {
+        const p = planets[i];
+        const targetA = scaleMode === 'true' ? p.trueA : p.visualA;
+        const nextA = THREE.MathUtils.damp(p.orbit.a, targetA, 5.2, dt);
+        if (Math.abs(nextA - targetA) > 0.03) {
+          p.orbit.a = nextA;
+          stillMoving = true;
+        } else {
+          p.orbit.a = targetA;
+        }
+        rebuildOrbitLine(p);
+        setOrbitPosition(p.orbit, p.angle, p.orbitPivot.position);
+        if (p.ringUniforms) {
+          p.ringUniforms.uPlanetPos.value.copy(p.orbitPivot.position);
+        }
+      }
+      if (!stillMoving) {
+        isScalingOrbits = false;
+      }
+      scene.updateMatrixWorld(true);
+    }
+
     // Apply moving-planet displacement delta to both target & camera so orbiting feels anchored
     if (selectedBody) {
       selectedBody.anchor.getWorldPosition(_tempVec);
@@ -2627,19 +2789,20 @@ function initSolarSystem() {
     }
 
     if (isResetting) {
-      camera.position.x = THREE.MathUtils.damp(camera.position.x, DEFAULT_CAM_POS.x, 5.2, dt);
-      camera.position.y = THREE.MathUtils.damp(camera.position.y, DEFAULT_CAM_POS.y, 5.2, dt);
-      camera.position.z = THREE.MathUtils.damp(camera.position.z, DEFAULT_CAM_POS.z, 5.2, dt);
+      const targetCamPos = activePreset().camPos;
+      camera.position.x = THREE.MathUtils.damp(camera.position.x, targetCamPos.x, 5.2, dt);
+      camera.position.y = THREE.MathUtils.damp(camera.position.y, targetCamPos.y, 5.2, dt);
+      camera.position.z = THREE.MathUtils.damp(camera.position.z, targetCamPos.z, 5.2, dt);
       _tempTarget.copy(controls.target);
       controls.target.x = THREE.MathUtils.damp(_tempTarget.x, DEFAULT_TARGET.x, 5.2, dt);
       controls.target.y = THREE.MathUtils.damp(_tempTarget.y, DEFAULT_TARGET.y, 5.2, dt);
       controls.target.z = THREE.MathUtils.damp(_tempTarget.z, DEFAULT_TARGET.z, 5.2, dt);
 
       if (
-        camera.position.distanceTo(DEFAULT_CAM_POS) < 0.06 &&
-        controls.target.distanceTo(DEFAULT_TARGET) < 0.02
+        camera.position.distanceTo(targetCamPos) < 0.08 &&
+        controls.target.distanceTo(DEFAULT_TARGET) < 0.03
       ) {
-        camera.position.copy(DEFAULT_CAM_POS);
+        camera.position.copy(targetCamPos);
         controls.target.copy(DEFAULT_TARGET);
         isResetting = false;
       }
@@ -2664,9 +2827,11 @@ function initSolarSystem() {
     window.clearTimeout(frameId);
     window.removeEventListener('keydown', onKeyDown);
     window.removeEventListener('resize', onResize);
+    renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
     renderer.domElement.removeEventListener('pointerdown', onPointerDown);
     renderer.domElement.removeEventListener('pointermove', onPointerMove);
     renderer.domElement.removeEventListener('pointerup', onPointerUp);
+    scaleBtn?.removeEventListener('click', toggleScaleMode);
     labelsBtn?.removeEventListener('click', toggleLabels);
     speedSlider?.removeEventListener('input', onSpeedInput);
     orbitsBtn?.removeEventListener('click', toggleOrbits);
@@ -2677,6 +2842,7 @@ function initSolarSystem() {
     infoParentBtn?.removeEventListener('click', onFocusParent);
     prevPlanetBtn?.removeEventListener('click', onPrevPlanet);
     nextPlanetBtn?.removeEventListener('click', onNextPlanet);
+    touchQuery?.removeEventListener('change', syncHeaderHint);
     for (const cleanup of labelCleanup) cleanup();
     systemLabelEl?.removeEventListener('click', onSystemLabelClick);
     controls.dispose();

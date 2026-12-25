@@ -62,7 +62,7 @@
 }
 </script>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/solar-system.css?v=4">
+  <link rel="stylesheet" href="css/solar-system.css?v=5">
   <script type="importmap">
   {
     "imports": {
@@ -80,29 +80,101 @@
   <!-- Isolated WebGL Mount Container -->
   <div id="solar-stage" aria-label="Interactive 3D Solar System viewport"></div>
 
-  <!-- WebGL Fallback (shown only if WebGL is unavailable) -->
+  <!-- WebGL Fallback (shown only if WebGL is unavailable; replaces 3D HUD completely) -->
   <div id="webgl-fallback" class="webgl-fallback" hidden>
-    <div class="fallback-card">
-      <p class="fallback-kicker">3D Graphics Unavailable</p>
-      <h2>WebGL Could Not Start</h2>
-      <p>Your browser or device has hardware acceleration turned off or does not support WebGL. Try enabling hardware acceleration or opening this page in a modern browser.</p>
-      <a href="solar-system-guide.html" class="nav-btn fallback-cta">Read the Solar System Guide &#8599;</a>
+    <div class="fallback-shell">
+      <div class="fallback-card">
+        <p class="fallback-kicker">3D Graphics Unavailable</p>
+        <h2>WebGL Could Not Start</h2>
+        <p>Your browser or device has hardware acceleration turned off or does not support WebGL. Explore our static Solar System map and planet guides below.</p>
+        <a href="solar-system-guide.html" class="nav-btn fallback-cta">Read the Solar System Guide &#8599;</a>
+      </div>
+
+      <figure class="fallback-diagram" aria-label="Static 2D Solar System diagram showing relative order of all 8 planets from the Sun">
+        <svg viewBox="0 0 880 128" role="img" aria-label="Sun and 8 planets in orbital order">
+          <line x1="48" y1="62" x2="848" y2="62" stroke="rgba(232,234,245,0.16)" stroke-dasharray="3 4"/>
+          <circle cx="44" cy="62" r="24" fill="#f7c95c"/>
+          <circle cx="44" cy="62" r="34" fill="rgba(247,201,92,0.16)"/>
+          <text x="44" y="114" fill="#ffe8a6" font-size="10" font-family="Space Mono, monospace" text-anchor="middle" letter-spacing="1.4">SUN</text>
+
+          <circle cx="118" cy="62" r="4" fill="#b8b3aa"/>
+          <text x="118" y="42" fill="#d8dae8" font-size="9" font-family="Space Mono, monospace" text-anchor="middle">MERCURY</text>
+
+          <circle cx="182" cy="62" r="7" fill="#f0cb8b"/>
+          <text x="182" y="92" fill="#d8dae8" font-size="9" font-family="Space Mono, monospace" text-anchor="middle">VENUS</text>
+
+          <circle cx="252" cy="62" r="7.5" fill="#68c4ff"/>
+          <text x="252" y="42" fill="#d8dae8" font-size="9" font-family="Space Mono, monospace" text-anchor="middle">EARTH</text>
+
+          <circle cx="322" cy="62" r="5.5" fill="#df7c52"/>
+          <text x="322" y="92" fill="#d8dae8" font-size="9" font-family="Space Mono, monospace" text-anchor="middle">MARS</text>
+
+          <circle cx="456" cy="62" r="19" fill="#d8b48b"/>
+          <text x="456" y="106" fill="#d8dae8" font-size="9" font-family="Space Mono, monospace" text-anchor="middle">JUPITER</text>
+
+          <ellipse cx="592" cy="62" rx="31" ry="8" fill="none" stroke="rgba(231,210,164,0.72)" stroke-width="2.5" transform="rotate(-14 592 62)"/>
+          <circle cx="592" cy="62" r="15" fill="#e7d2a4"/>
+          <text x="592" y="106" fill="#d8dae8" font-size="9" font-family="Space Mono, monospace" text-anchor="middle">SATURN</text>
+
+          <circle cx="722" cy="62" r="10.5" fill="#9de6f0"/>
+          <text x="722" y="42" fill="#d8dae8" font-size="9" font-family="Space Mono, monospace" text-anchor="middle">URANUS</text>
+
+          <circle cx="828" cy="62" r="10" fill="#5d9aff"/>
+          <text x="828" y="92" fill="#d8dae8" font-size="9" font-family="Space Mono, monospace" text-anchor="middle">NEPTUNE</text>
+        </svg>
+        <figcaption>Static orbital overview (not to linear scale). Select any world below to read its full guide.</figcaption>
+      </figure>
+
+      <div class="fallback-grid" aria-label="Planet guide gallery">
+        <a href="mercury.html" class="fallback-planet">
+          <span class="fp-head"><span class="fp-dot" style="background:#b8b3aa"></span><strong>Mercury</strong><span class="fp-au">0.39 AU</span></span>
+          <span class="fp-blurb">Fastest, smallest planet with extreme day-to-night temperature swings.</span>
+        </a>
+        <a href="venus.html" class="fallback-planet">
+          <span class="fp-head"><span class="fp-dot" style="background:#f0cb8b"></span><strong>Venus</strong><span class="fp-au">0.72 AU</span></span>
+          <span class="fp-blurb">Runaway greenhouse world hotter than Mercury under sulfuric clouds.</span>
+        </a>
+        <a href="earth.html" class="fallback-planet">
+          <span class="fp-head"><span class="fp-dot" style="background:#68c4ff"></span><strong>Earth</strong><span class="fp-au">1.00 AU</span></span>
+          <span class="fp-blurb">Ocean-covered home world protected by a magnetic shield and living air.</span>
+        </a>
+        <a href="mars.html" class="fallback-planet">
+          <span class="fp-head"><span class="fp-dot" style="background:#df7c52"></span><strong>Mars</strong><span class="fp-au">1.52 AU</span></span>
+          <span class="fp-blurb">Dusty red desert home to Olympus Mons and ancient dried riverbeds.</span>
+        </a>
+        <a href="jupiter.html" class="fallback-planet">
+          <span class="fp-head"><span class="fp-dot" style="background:#d8b48b"></span><strong>Jupiter</strong><span class="fp-au">5.20 AU</span></span>
+          <span class="fp-blurb">Largest planet with swirling storm bands and 4 iconic Galilean moons.</span>
+        </a>
+        <a href="saturn.html" class="fallback-planet">
+          <span class="fp-head"><span class="fp-dot" style="background:#e7d2a4"></span><strong>Saturn</strong><span class="fp-au">9.58 AU</span></span>
+          <span class="fp-blurb">Golden gas giant crowned by sweeping icy rings and hazy moon Titan.</span>
+        </a>
+        <a href="uranus.html" class="fallback-planet">
+          <span class="fp-head"><span class="fp-dot" style="background:#9de6f0"></span><strong>Uranus</strong><span class="fp-au">19.2 AU</span></span>
+          <span class="fp-blurb">Cyan ice giant tilted nearly sideways on a 98&deg; axial roll.</span>
+        </a>
+        <a href="neptune.html" class="fallback-planet">
+          <span class="fp-head"><span class="fp-dot" style="background:#5d9aff"></span><strong>Neptune</strong><span class="fp-au">30.1 AU</span></span>
+          <span class="fp-blurb">Supersonic sapphire ice giant swept by the Solar System&rsquo;s fastest winds.</span>
+        </a>
+      </div>
     </div>
   </div>
 
   <!-- Crisp Floating Labels Layer (GPU-projected HTML) -->
   <div id="labels-layer" class="labels-layer" aria-label="Celestial body labels"></div>
 
-  <!-- Info Pop-Up Card (shown when a planet, the Sun, or a moon is selected) -->
+  <!-- Info Pop-Up Card (shown only when a planet, the Sun, or a moon is selected) -->
   <aside id="info-card" class="info-card" aria-live="polite" hidden>
     <div class="info-card-top">
-      <span class="info-kicker" id="info-kicker">PLANET</span>
+      <span class="info-kicker" id="info-kicker"></span>
       <button type="button" class="info-close" id="info-close" aria-label="Close info card (Esc)" title="Close (Esc)">&times;</button>
     </div>
 
     <div class="info-title-row">
       <span class="info-swatch" id="info-swatch" aria-hidden="true"></span>
-      <h2 class="info-title" id="info-title">Earth</h2>
+      <h2 class="info-title" id="info-title"></h2>
     </div>
 
     <p class="info-desc" id="info-desc"></p>
@@ -114,14 +186,16 @@
       <div class="info-moons-list" id="info-moons-list"></div>
     </div>
 
+    <p class="info-blurb" id="info-blurb" hidden></p>
+
     <div class="info-actions">
-      <a href="earth.html" class="info-cta" id="info-cta">Explore Earth Page &#8599;</a>
+      <a href="solar-system-guide.html" class="info-cta" id="info-cta">Explore Page &#8599;</a>
       <button type="button" class="info-parent-btn" id="info-parent-btn" hidden>&#8592; Focus Parent</button>
     </div>
 
     <div class="info-stepper" id="info-stepper">
       <button type="button" class="step-btn" id="prev-planet-btn" aria-label="Previous planet" title="Previous planet (&larr;)">&#8249; Prev</button>
-      <span class="step-index" id="step-index">3 / 8</span>
+      <span class="step-index" id="step-index"></span>
       <button type="button" class="step-btn" id="next-planet-btn" aria-label="Next planet" title="Next planet (&rarr;)">Next &#8250;</button>
     </div>
   </aside>
@@ -130,7 +204,7 @@
   <header>
     <a href="index.html" class="logo">GALACTIC</a>
     <div class="header-actions">
-      <span class="header-hint">Click any world &middot; Drag to orbit &middot; Scroll to zoom</span>
+      <span class="header-hint" id="header-hint">Click any world &middot; Drag to orbit &middot; Scroll to zoom</span>
       <a href="solar-system-guide.html" class="nav-btn">Solar System Guide &#8599;</a>
       <a href="index.html" class="nav-btn">&#8592; Back to Galactic</a>
     </div>
@@ -150,10 +224,10 @@
       <span id="toggle-label">Hide Controls</span>
     </button>
 
-    <div class="hud-dock" id="hud-dock" role="toolbar" aria-label="Solar System camera, speed, label, and orbit controls">
+    <div class="hud-dock" id="hud-dock" role="toolbar" aria-label="Solar System camera, scale, speed, label, and orbit controls">
       <div class="dock-stage">
         <span class="stage-name">SOLAR SYSTEM</span>
-        <span class="stage-meta">8 WORLDS &middot; 11 MOONS</span>
+        <span class="stage-meta" id="stage-meta">VISUAL SCALE &middot; 8 WORLDS &middot; 11 MOONS</span>
       </div>
 
       <span class="dock-divider" aria-hidden="true"></span>
@@ -165,6 +239,11 @@
       </label>
 
       <span class="dock-divider" aria-hidden="true"></span>
+
+      <button type="button" class="dock-btn" id="scale-btn" aria-pressed="false" title="Toggle between Visual Scale and True Relative AU distances (S)">
+        <span class="btn-icon" aria-hidden="true">&#8660;</span>
+        <span id="scale-label">True Scale</span>
+      </button>
 
       <button type="button" class="dock-btn" id="labels-btn" aria-pressed="true" title="Show or hide planet and moon labels (L)">
         <span class="btn-icon" aria-hidden="true">&#9673;</span>
@@ -188,6 +267,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/solar-system.js?v=4"></script>
+  <script type="module" src="js/solar-system.js?v=5"></script>
 </body>
 </html>

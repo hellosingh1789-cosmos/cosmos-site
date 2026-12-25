@@ -136,7 +136,7 @@ header {
   display: flex;
   flex-direction: column;
   align-items: center;
-  max-width: min(1040px, 95vw);
+  max-width: min(1180px, 96vw);
   transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -316,6 +316,12 @@ header {
   color: var(--plasma);
   border-color: rgba(79, 195, 247, 0.48);
   background: rgba(79, 195, 247, 0.12);
+}
+
+#scale-btn[aria-pressed="true"] {
+  color: var(--gold);
+  border-color: rgba(240, 192, 64, 0.62);
+  background: rgba(240, 192, 64, 0.15);
 }
 
 .btn-icon {
@@ -640,6 +646,23 @@ header {
   flex-shrink: 0;
 }
 
+.info-blurb {
+  margin-bottom: 0.92rem;
+  padding: 0.54rem 0.72rem;
+  font-family: 'Crimson Pro', serif;
+  font-size: 0.94rem;
+  font-style: italic;
+  line-height: 1.46;
+  color: rgba(255, 236, 178, 0.92);
+  background: rgba(240, 192, 64, 0.08);
+  border-left: 2px solid var(--gold);
+  border-radius: 0 4px 4px 0;
+}
+
+.info-blurb[hidden] {
+  display: none;
+}
+
 .info-actions {
   display: flex;
   flex-direction: column;
@@ -726,25 +749,41 @@ header {
   font-variant-numeric: tabular-nums;
 }
 
-/* ─── WebGL Fallback ────────────────────────────────────── */
+/* ─── Hide 3D HUD cleanly whenever WebGL fails ─────────── */
+body.webgl-unavailable #solar-stage,
+body.webgl-unavailable #hud-dock-wrap,
+body.webgl-unavailable #labels-layer,
+body.webgl-unavailable #info-card,
+body.webgl-unavailable .header-hint {
+  display: none !important;
+}
+
+/* ─── WebGL Fallback (Static 2D Diagram + Planet Gallery) ─ */
 .webgl-fallback {
   position: fixed;
   inset: 0;
   z-index: 300;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  padding: 2rem;
-  background: radial-gradient(circle at 50% 42%, #0e1b3a 0%, #02030a 72%);
+  padding: 5.2rem 1.4rem 2.5rem;
+  overflow-y: auto;
+  background: radial-gradient(circle at 50% 24%, #0e1b3a 0%, #02030a 72%);
 }
 
 .webgl-fallback[hidden] {
   display: none;
 }
 
+.fallback-shell {
+  width: min(960px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 1.3rem;
+}
+
 .fallback-card {
-  max-width: 460px;
-  padding: 2.2rem;
+  padding: 1.75rem 2rem;
   text-align: center;
   background: rgba(7, 12, 26, 0.94);
   border: 1px solid var(--dock-border);
@@ -756,22 +795,23 @@ header {
   letter-spacing: 0.26em;
   text-transform: uppercase;
   color: var(--gold);
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.55rem;
 }
 
 .fallback-card h2 {
   font-family: 'Bebas Neue', sans-serif;
-  font-size: 2.1rem;
+  font-size: 2.05rem;
   letter-spacing: 0.08em;
-  margin-bottom: 0.9rem;
+  margin-bottom: 0.65rem;
 }
 
 .fallback-card p {
+  max-width: 600px;
+  margin: 0 auto 1.25rem;
   font-family: 'Crimson Pro', serif;
-  font-size: 1.08rem;
-  line-height: 1.65;
-  color: rgba(232, 234, 245, 0.72);
-  margin-bottom: 1.5rem;
+  font-size: 1.04rem;
+  line-height: 1.58;
+  color: rgba(232, 234, 245, 0.74);
 }
 
 .fallback-cta {
@@ -779,7 +819,99 @@ header {
   border-color: rgba(240, 192, 64, 0.45);
 }
 
+.fallback-diagram {
+  padding: 1.15rem 1.25rem 0.95rem;
+  background: rgba(6, 11, 24, 0.88);
+  border: 1px solid rgba(232, 234, 245, 0.12);
+  border-radius: 8px;
+}
+
+.fallback-diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.fallback-diagram figcaption {
+  margin-top: 0.45rem;
+  text-align: center;
+  font-size: 0.52rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(232, 234, 245, 0.48);
+}
+
+.fallback-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.fallback-planet {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.95rem 1rem;
+  text-decoration: none;
+  color: var(--white);
+  background: rgba(7, 12, 26, 0.9);
+  border: 1px solid rgba(232, 234, 245, 0.14);
+  border-radius: 6px;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+}
+
+.fallback-planet:hover {
+  border-color: rgba(79, 195, 247, 0.55);
+  background: rgba(14, 24, 50, 0.96);
+  transform: translateY(-2px);
+}
+
+.fallback-planet:focus-visible {
+  outline: 2px solid var(--plasma);
+  outline-offset: 2px;
+}
+
+.fp-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.fp-head strong {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.25rem;
+  letter-spacing: 0.1em;
+  font-weight: 400;
+}
+
+.fp-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.fp-au {
+  margin-left: auto;
+  font-size: 0.5rem;
+  letter-spacing: 0.1em;
+  color: var(--plasma);
+}
+
+.fp-blurb {
+  font-family: 'Crimson Pro', serif;
+  font-size: 0.92rem;
+  line-height: 1.42;
+  color: rgba(232, 234, 245, 0.72);
+}
+
 /* ─── Responsive ────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .fallback-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 820px) {
   .header-hint {
     display: none;
@@ -803,6 +935,10 @@ header {
     padding: 0.42rem 0.65rem;
     font-size: 0.5rem;
     letter-spacing: 0.14em;
+  }
+
+  .fallback-grid {
+    grid-template-columns: 1fr;
   }
 
   .hud-dock-wrap {
